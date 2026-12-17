@@ -16,6 +16,12 @@ wallet connection or tracking.
 converts sats and BTC for every value, running balance and fee. Compare
 [the same nine fictional transactions in both units](https://sabre-coder.github.io/bitcoin-statement-kit/#units).
 
+**Using a local assistant?** The [free wallet history MCP server](mcp/)
+works from a small summary you prepare and review. Try the fictional
+Sparrow example. Use it to compare selected months without supplying
+transaction rows to the tool. The assistant and its provider may see all
+selected totals.
+
 ## Try it in under a minute
 
 1. Save `Bitcoin-Statement-Kit.html` and open it in a current desktop browser.
@@ -134,7 +140,7 @@ The kit was built with AI assistance. It is independent of all three wallets
 and tools. Node.js 22 can run the tests and rebuild the single file offline.
 
 ```sh
-node --test test/*.test.mjs
+node --test test/*.test.mjs mcp/mcp.test.mjs
 node build-guide.mjs --check
 node build.mjs
 shasum -a 256 -c SHA256SUMS
