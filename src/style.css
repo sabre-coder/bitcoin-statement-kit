@@ -91,7 +91,20 @@ dialog code{overflow-wrap:anywhere}
 .payment{background:var(--bg);border:1px solid var(--edge);padding:17px;border-radius:8px}
 #due{font-size:25px}
 .payment code{display:block;margin:12px 0;font-size:14px;user-select:all}
-#copyStatus{margin-left:10px}
+.payActions{display:flex;flex-wrap:wrap;gap:8px}
+.payActions button{flex:1 1 auto;padding:10px 12px;min-height:44px}
+#copyStatus:not(:empty){margin-top:8px;color:var(--pine);font-size:14px}
+#scan{margin:14px 0 0;text-align:center}
+#scan img{display:block;width:204px;height:auto;max-width:100%;margin:auto;image-rendering:pixelated}
+#scan figcaption{font-size:14px;font-weight:600;line-height:1.45;margin-top:8px}
+#scan small{display:block;color:var(--quiet);font-size:13px;font-weight:500}
+#payments #safety{margin:0 0 12px;color:var(--ink);font-size:13px;line-height:1.4}
+.payment{scroll-margin-block:8px}
+#scan{scroll-margin-block-end:16px}
+#payments p{line-height:1.48}
+#network{min-width:0;max-width:100%}
+#payments{width:min(94%,485px)}
+@media(max-width:385px){.payment{padding:12px}.payActions button{padding:9px 6px;font-size:13px}}
 .alert,.thanks{padding:13px 18px;border-radius:9px;margin:0 0 18px}
 .alert{color:#912b19;background:#fbe9d9}
 .thanks{background:var(--mint)}

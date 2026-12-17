@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Bitcoin Statement Kit · Offline receipts</title>
 <style>
@@ -69,7 +69,7 @@
     <p id="exportDetail"></p>
     <button class="solid wide" id="csv"><svg class="icon" aria-hidden="true"><use href="#save"/></svg>Download CSV</button>
     <button class="plain wide" id="print"><svg class="icon" aria-hidden="true"><use href="#sheet"/></svg>Print or save PDF</button>
-    <p class="price">CSV is free for everyone. Personal PDFs are free. A business licence covers branded work statements.</p>
+    <p class="price">CSV and personal PDFs are free. Branded business PDFs cost <strong>6,900 sats or 0.0023 ETH</strong> once, plus network fees.</p>
     <button class="text" id="business">View business licence</button>
    </section>
    <section class="info">
@@ -103,7 +103,7 @@
     <label>Business name<input id="brandName" type="text" autocomplete="off" maxlength="60" placeholder="Example Studio"></label>
     <label>Reference (optional)<input id="reference" type="text" autocomplete="off" maxlength="60" placeholder="March reconciliation"></label>
     <div id="licenceCheck">
-     <p>One payment covers this version for one business. <button class="text" id="payLink">See price and payment details</button></p>
+     <p>One business pays <strong>6,900 sats or 0.0023 ETH</strong> once, plus network fees. <button class="text" id="payLink">View licence and payment details</button></p>
      <label class="check"><input type="checkbox" id="paid">I have a licence for this business.</label>
     </div>
   </div>
@@ -115,12 +115,23 @@
   <p id="purpose"></p>
   <label>Network<select id="network"><option value="btc">Bitcoin mainnet · on-chain</option><option value="eth">Ethereum mainnet · native ETH</option></select></label>
   <div class="payment">
-    <div class="key" id="amountLabel"></div><strong id="due"></strong>
-    <div id="equivalent"></div><code id="address"></code>
-    <button class="plain" id="copy">Copy address</button><span id="copyStatus" role="status"></span>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="key" id="amountLabel"></div><strong id="due" translate="no"></strong>
+      <div id="equivalent" translate="no"></div><code dir="ltr" id="address" translate="no"></code>
+    </div>
+    <p id="safety">Check the full address, amount, network and fee in your wallet before sending.</p>
+    <div class="payActions">
+      <button class="plain" id="copy">Copy address</button>
+      <button class="plain" id="showCode" aria-expanded="false" aria-controls="scan">Show QR code</button>
+    </div>
+    <div id="copyStatus" role="status"></div>
+    <figure id="scan" hidden>
+      <div id="scanImage"></div>
+      <figcaption id="scanDetails"></figcaption>
+    </figure>
   </div>
   <p id="terms"></p>
-  <p>This file cannot send money or check payment. Verify the address, asset and network independently. Account for any wallet or network fee on top.</p>
+  <p>This file cannot send or verify payments. Transfers can be public and irreversible.</p>
   <button class="subtle close">Return to statement</button>
 </dialog>
 <noscript>Open this file in a browser with JavaScript enabled.</noscript>

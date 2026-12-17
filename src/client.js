@@ -188,7 +188,18 @@ const prices={
   btc:{address:'bc1qgrl4xqvdu03hwacv02jtky4cp6yls0fq05mywx',business:'6,900 sats',tip:'1,600 sats',businessBTC:'0.00006900 BTC',tipBTC:'0.00001600 BTC'},
   eth:{address:'0xb67072a78A7a59B9cD2d50605595d1Da4332b65F',business:'0.0023 ETH',tip:'0.00055 ETH'}
 };
+const requests=/*REQUESTS*/;
+let paymentRevision=0;
+function hideCode() {
+  $('scan').hidden=true;
+  $('scanImage').replaceChildren();
+  $('scanDetails').replaceChildren();
+  $('showCode').setAttribute('aria-expanded','false');
+  $('showCode').textContent='Show QR code';
+}
 function paymentDetails() {
+  paymentRevision++;
+  hideCode();
   const option=prices[$('network').value];
   $('due').textContent=option[mode];
   $('equivalent').textContent=option[mode+'BTC']||'';
@@ -201,26 +212,56 @@ function pay(kind) {
   $('paymentTitle').textContent=buying?'Business licence':'Support free exports';
   $('amountLabel').textContent=buying?'One-off price':'Optional suggestion';
   $('purpose').textContent=buying ?
-    'Use the version 1.0 statement template for one business, including its own brand and PDF reports for clients. No subscription. CSV exports stay free.' :
+    'One business can use version 1.0 for branded PDF reports, including client work. CSV and personal PDFs stay free.' :
     'Your CSV is already available. Any amount is welcome and entirely optional. A tip does not buy a business licence.';
   $('terms').textContent=buying ?
-    'Choose one network and pay the exact price once. Keep the transaction ID. After confirmation, select Business when printing and tick the licence box. No activation code or account. You can share the reports. The template itself cannot be redistributed.' :
-    'A tip supports development. It does not unlock features or come with a reward.';
+    'Pay once, plus fees. Keep the confirmed transaction ID. Select Business and tick the licence box to print. You can share reports. Keep the template within your business.' :
+    'A tip supports development and has no reward. Network fees are extra. Skip the tip if the fee is too high.';
   $('network').value='btc';
   paymentDetails();
   $('payments').showModal();
+  $('payments').scrollTop=0;
 }
+$('payments').addEventListener('close',()=>{
+  if ($('payments').open) return;
+  paymentRevision++;
+  hideCode();
+  $('copyStatus').textContent='';
+});
 $('network').onchange=paymentDetails;
+$('showCode').onclick=()=>{
+  if (!$('scan').hidden) return hideCode();
+  const network=$('network').value;
+  const option=prices[network];
+  const image=new Image(204,204);
+  image.alt='QR code for the amount and address shown above';
+  image.src=requests[mode][network];
+  const caption=(mode==='business'?'Business licence':'Optional tip')+' · '+option[mode];
+  const note=document.createElement('small');
+  note.textContent=network==='btc'?'Bitcoin mainnet · on-chain only':'Ethereum mainnet · chain 1';
+  $('scanDetails').replaceChildren(caption,note);
+  $('scanImage').replaceChildren(image);
+  $('scan').hidden=false;
+  $('showCode').setAttribute('aria-expanded','true');
+  $('showCode').textContent='Hide QR code';
+  const panel=$('scan').parentElement;
+  const visible=panel.offsetHeight+16 <= $('payments').clientHeight;
+  (visible?panel:$('scan')).scrollIntoView({block:'nearest'});
+};
 $('tip').onclick=()=>pay('tip');
 $('business').onclick=$('payLink').onclick=()=>pay('business');
 $('copy').onclick=async()=>{
-  const value=$('address').textContent;
+  const network=$('network').value;
+  const value=prices[network].address;
+  const revision=++paymentRevision;
+  const current=()=>revision===paymentRevision && $('payments').open && value===$('address').textContent;
   try {
     await navigator.clipboard.writeText(value);
-    if (value===$('address').textContent) $('copyStatus').textContent='Copied';
+    if (current()) $('copyStatus').textContent=network==='btc'?'Bitcoin address copied':'Ethereum address copied';
   } catch {
+    if (!current()) return;
     window.getSelection().selectAllChildren($('address'));
-    $('copyStatus').textContent='Select and copy manually';
+    $('copyStatus').textContent='Address selected. Copy it manually.';
   }
 };
 loadReport(parse(sampleCSV),true);

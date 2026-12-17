@@ -5,10 +5,10 @@ bitcoin. Download a clean CSV or save a printable statement with your business
 name and reference. One offline HTML file, no accounts, external libraries,
 wallet connection or tracking.
 
-**[Download the kit](https://github.com/sabre-coder/bitcoin-statement-kit/releases/download/v1.0.0/Bitcoin-Statement-Kit.html)**
+**[Download the kit](https://github.com/sabre-coder/bitcoin-statement-kit/releases/download/v1.0.1/Bitcoin-Statement-Kit.html)**
 · [Try two fictional exports](https://sabre-coder.github.io/bitcoin-statement-kit/)
 · [Preview a fictional statement](sample-statement.pdf)
-· [Verify the file](SHA256SUMS)
+· [Verify version 1.0.1](https://github.com/sabre-coder/bitcoin-statement-kit/blob/v1.0.1/SHA256SUMS)
 
 ![Fictional wallet with five incoming entries for March, a daily chart and CSV and print controls](preview.png)
 
@@ -40,10 +40,18 @@ are free. [Optional tips](SUPPORT.md) support the open source CSV tools.
 One payment of **6,900 sats** on Bitcoin mainnet or **0.0023 native ETH** on
 Ethereum mainnet covers version 1.0 for one business, including branded reports
 for its clients. [Read the licence and verify the receiving addresses](LICENSE.md).
-Use **View business licence** in the kit to copy the address. Pay once on one
-network and cover any network fee in addition to the price. Retain the confirmed
-transaction ID. Tick the licence box when printing business statements. No
-activation key, recurring fee or hosted account. Tips are separate.
+Select **View business licence** in the offline file. Choose one network, then
+use **Copy address** or **Show QR code**. The code includes the amount. Compare
+the address, network and amount against the licence before sending. Review
+the network fee separately. Payments can be public and irreversible.
+
+Keep the confirmed transaction ID. Tick the licence box when printing
+business statements. There is no activation key, recurring fee or hosted
+account. An existing version 1.0 licence covers this update.
+
+The optional tip after a CSV export uses a different amount. A tip supports
+the free tools and gives no business licence. The kit never starts a transfer
+or checks your balance. Switching networks hides the previous code.
 
 ### Scan a business licence payment request
 
@@ -137,11 +145,13 @@ The [interactive CSV guide](docs/index.html), its examples and
 `build-guide.mjs` are also [MIT-licensed](docs/LICENSE.txt).
 The guide uses fictional inputs only. It has no file picker or upload.
 The kit was built with AI assistance. It is independent of all three wallets
-and tools. Node.js 22 can run the tests and rebuild the single file offline.
+and tools. Use `node build.mjs` with Node.js 22 to rebuild the offline file.
+The builder checks the four QR image hashes before embedding them. To check
+the published copy without overwriting it, run these commands.
 
 ```sh
 node --test test/*.test.mjs mcp/mcp.test.mjs
 node build-guide.mjs --check
-node build.mjs
+node build.mjs --check
 shasum -a 256 -c SHA256SUMS
 ```
