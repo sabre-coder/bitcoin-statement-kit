@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Electrum and Sparrow CSV exports · How to total incoming bitcoin</title>
+  <meta name="description" content="Find the transaction history export in Sparrow or Electrum. Try two sample CSV files, see which rows count and download monthly totals with a free offline parser.">
+  <link rel="canonical" href="https://sabre-coder.github.io/bitcoin-statement-kit/">
+  <link rel="license" href="LICENSE.txt">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%2307473b'/%3E%3Cpath fill='%23c7ecab' d='M8 7h18v20l-5-3-4 3-4-3-5 3z'/%3E%3Cpath d='M12 12h10m-10 5h6' stroke='%2307473b' stroke-width='2.5'/%3E%3C/svg%3E">
+  <meta property="og:title" content="How to total incoming bitcoin in a wallet CSV">
+  <meta property="og:description" content="Compare two fictional Sparrow and Electrum exports, row by row. Use the free parser offline.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://sabre-coder.github.io/bitcoin-statement-kit/">
+  <link rel="stylesheet" href="guide.css">
+  <script type="module" src="guide.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to guide</a>
+<header class="top">
+  <div class="width">
+    <span class="identity">
+      <svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" rx="8" fill="#07473b"/>
+        <path fill="#c7ecab" d="M8 7h18v20l-5-3-4 3-4-3-5 3z"/>
+        <path d="M12 12h10m-10 5h6" stroke="#07473b" stroke-width="2.5"/>
+      </svg>
+      Bitcoin Statement Kit
+    </span>
+    <nav aria-label="Guide">
+      <a href="#export">Export steps</a>
+      <a href="#parser">Use the parser</a>
+      <a class="source" href="https://github.com/sabre-coder/bitcoin-statement-kit/tree/main/docs">Source <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+<main id="content" class="width">
+  <div class="intro">
+    <div>
+      <p class="overline">Wallet history · CSV guide</p>
+      <h1>How much bitcoin<br> came in this month?</h1>
+      <p class="lead">Use a Sparrow or Electrum transaction export to total confirmed, incoming on-chain amounts. Try the method below with fictional data.</p>
+      <a class="quick-link" href="#export">Jump to the export steps <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="annotation">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>
+      </svg>
+      <div><strong>Keep your history private</strong><br>
+        This demo accepts no uploads. For your own CSV, use the <a href="#parser">offline tools</a>. Never share keys or recovery phrases.
+      </div>
+    </div>
+  </div>
+
+  <section id="example" aria-labelledby="demo-title" hidden>
+    <div class="panel-head">
+      <h2 id="demo-title">Example export</h2>
+      <div id="wallet" role="group" aria-label="Example wallet">
+        <button data-wallet="sparrow" aria-pressed="true">Sparrow</button>
+        <button data-wallet="electrum" aria-pressed="false">Electrum</button>
+      </div>
+      <label class="select">Period <select id="period"></select></label>
+    </div>
+    <div class="panel">
+      <div class="total">
+        <p class="overline" id="period-label">Incoming bitcoin</p>
+        <p class="amount"><strong id="sats"></strong> sats</p>
+        <p class="btc" id="btc"></p>
+        <div id="totals-graphic" aria-hidden="true"></div>
+        <p class="tally" id="tally"></p>
+        <button id="download">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/>
+          </svg>
+          Save filtered CSV
+        </button>
+      </div>
+      <div class="entries">
+        <div class="subhead">
+          <p id="input-summary"></p>
+          <button id="raw">Save original CSV</button>
+        </div>
+        <div class="table">
+          <table aria-label="Explanation for each row of the fictional export">
+            <thead><tr><th id="time">Date</th><th>Label</th><th class="num">Sats</th><th>Decision</th></tr></thead>
+            <tbody id="data"></tbody>
+          </table>
+        </div>
+        <p class="note" id="explanation"></p>
+      </div>
+    </div>
+    <div class="sr" role="status" id="message"></div>
+  </section>
+  <noscript><p class="noscript">The interactive example needs JavaScript. Follow the steps below or inspect the <a href="https://github.com/sabre-coder/bitcoin-statement-kit/tree/main/samples">sample data</a>.</p></noscript>
+
+  <section id="export" class="manual" aria-labelledby="export-title">
+    <h2 id="export-title">Where to find a transaction CSV</h2>
+    <div class="wallets">
+      <article>
+        <h3>Sparrow</h3>
+        <p>Open <strong>Transactions</strong> and look for the download arrow by the transaction count. Choose the transactions CSV. A wallet backup or labels export is a different file.</p>
+        <p>Find <code>Date (UTC)</code>, <code>Label</code>, <code>Txid</code> and <code>Value (sats)</code> or <code>Value (BTC)</code>. Read the value column. Adding the running balance counts earlier entries again.</p>
+        <p>Skip unconfirmed entries and any zero or negative values. In <a href="https://github.com/sabre-coder/bitcoin-statement-kit/blob/main/samples/sparrow.csv">our sample</a>, March has five incoming entries totalling 101,300 sats. A spend of 3,400 sats brings the month-end balance down to 97,900 sats.</p>
+        <p class="references"><a href="https://github.com/sparrowwallet/sparrow/issues/926">Where the button is</a> · <a href="https://github.com/sparrowwallet/sparrow/blob/master/src/main/java/com/sparrowwallet/sparrow/io/WalletTransactions.java">Sparrow’s column definitions</a></p>
+      </article>
+      <article>
+        <h3>Electrum</h3>
+        <p>In the desktop <strong>History</strong> menu, choose <strong>Export</strong> and save as CSV. Check the headings before using a spreadsheet. They vary by version.</p>
+        <p>Look for <code>oc_transaction_hash</code> and <code>amount_chain_bc</code>, or the older <code>transaction_hash</code> and <code>value</code> pair. Both formats need a label column, confirmations and a timestamp. Use on-chain BTC only.</p>
+        <p>Take rows with a positive value and at least one confirmation. In <a href="https://github.com/sabre-coder/bitcoin-statement-kit/blob/main/samples/electrum.csv">our sample</a>, 0.00012050 plus 0.00002600 BTC equals 14,650 sats. The Lightning payment and pending transaction are excluded.</p>
+        <p class="references"><a href="https://github.com/spesmilo/electrum/blob/master/electrum/gui/qt/history_list.py">History menu</a> · <a href="https://github.com/spesmilo/electrum/blob/master/electrum/wallet.py">Current fields</a> · <a href="https://github.com/spesmilo/electrum/blob/4.5.8/electrum/gui/qt/history_list.py">4.5.8 fields</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="manual pair" id="parser" aria-labelledby="parser-title">
+    <div>
+      <h2 id="parser-title">Work offline with your own export</h2>
+      <p>The <a href="https://github.com/sabre-coder/bitcoin-statement-kit#try-it-in-under-a-minute">offline HTML tool</a> includes the same free CSV conversion. Save the file, <a href="https://github.com/sabre-coder/bitcoin-statement-kit/blob/main/SHA256SUMS">check its digest</a> and open it locally. Disconnect first if you prefer.</p>
+      <p>Use an original UTF-8 export up to 2 MiB and 5,000 records. Match the first and last dates and check at least one amount against your wallet. Keep transaction IDs as text. Spreadsheets can silently round long numbers.</p>
+      <p>The output drops labels and balances. Transaction IDs can still reveal private information.</p>
+    </div>
+    <div class="code">
+      <h3>Using Node.js 22</h3>
+      <p>Place the <a href="https://github.com/sabre-coder/bitcoin-statement-kit/blob/main/src/receipts.mjs">MIT parser</a>, <code>history.csv</code> and this script in a private directory. Run <code>node report.mjs</code> there. Change the month to match the file.</p>
+      <pre tabindex="0" aria-label="report.mjs example"><code>// report.mjs
+import { readFileSync } from 'node:fs';
+import { parse, select } from './receipts.mjs';
+
+const file = readFileSync('history.csv', 'utf8');
+const report = parse(file);
+const month = select(report, '2026-03');
+console.log(month.total.toString(), 'sats');</code></pre>
+    </div>
+  </section>
+  <section class="manual limits" aria-labelledby="limit-title">
+    <h2 id="limit-title">Why the totals can differ</h2>
+    <p>Sparrow uses UTC dates. The parser preserves Electrum’s exported calendar time without assuming a timezone. That distinction matters near a month boundary. A wallet may group transactions or include transfers between accounts you own. The result is a sum of positive wallet entries. It cannot establish revenue, profit, ownership or proof of payment.</p>
+  </section>
+</main>
+<footer>
+ <div class="width">
+   <span>Independent guide · No wallet affiliation · Built with AI assistance</span>
+   <a href="LICENSE.txt">MIT licence for this guide</a>
+ </div>
+</footer>
+</body>
+</html>

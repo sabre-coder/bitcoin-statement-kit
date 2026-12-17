@@ -99,11 +99,15 @@ receipt logs. Unsupported export versions may need the custom format.
 
 Use the [MIT-licensed parser](src/receipts.mjs) independently. See
 [licence scope](LICENSE.md) for the separate statement template.
+The [interactive CSV guide](docs/index.html), its examples and
+`build-guide.mjs` are also [MIT-licensed](docs/LICENSE.txt).
+The guide uses fictional inputs only. It has no file picker or upload.
 The kit was built with AI assistance. It is independent of all three wallets
 and tools. Node.js 22 can run the tests and rebuild the single file offline.
 
 ```sh
 node --test test/receipts.test.mjs
+node build-guide.mjs --check
 node build.mjs
 shasum -a 256 -c SHA256SUMS
 ```
