@@ -1,0 +1,8 @@
+Date,Transaction ID,Type,Amount (BTC),Amount (sats),Fee (BTC),Fee (sats),Memo,Status,Confirmations,Block Hash,Version,Size (bytes),Virtual Size (vB),Weight (WU),Locktime,Input Count,Output Count,Input Addresses,Output Addresses,Counterparty,Payment Hash,Payment Request,Description,Category,Record Type,Expires At
+2026-04-01T00:00:00.000Z,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,Receive,0.00001500,1500,,,April sample,Confirmed,2,,,,,,,,,,,,,,,,,
+2026-03-31T23:59:59.000Z,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,Receive,0.00055000,55000,,,"Poster, A3",Confirmed,4,,,,,,,,,,,,,,,,,
+,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,Receive,0.00098000,98000,,,Awaiting block,Pending,0,,,,,,,,,,,,,,,,,
+2026-03-19T12:40:28.000Z,dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd,Self transfer,-0.00000122,-122,0.00000122,122,Wallet move,Confirmed,1740,,,,,,,,,,,,,,,,,
+2026-03-15T09:03:30.000Z,eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,Send,-0.00012600,-12600,0.00000600,600,Paper,Confirmed,2319,,,,,,,,,,,,,,,,,
+2026-03-02T04:42:01.000Z,ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,Self transfer,0.00000000,0,,,No change,Confirmed,3975,,,,,,,,,,,,,,,,,
+2026-03-01T00:00:00.000Z,9999999999999999999999999999999999999999999999999999999999999999,Receive,0.00045000,45000,,,"Print ""A4""",Confirmed,4240,,,,,,,,,,,,,,,,,

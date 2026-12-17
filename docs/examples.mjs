@@ -107,12 +107,74 @@ function markdown(input) {
   return {source:'Bitcoin Receipt Log', zone:'UTC', records, skipped:0};
 }
 
+// BlueWallet 8.0.4, Wallet Details > Export History > Accounting.
+// This is an on-chain history, not a BIP-329 label backup or a Lightning ledger.
+// Keep only the incoming amount, UTC time and ID. Never echo the input in errors.
+const blueColumns = [
+  'date','transaction id','type','amount (btc)','amount (sats)','fee (btc)','fee (sats)','memo',
+  'status','confirmations','block hash','version','size (bytes)','virtual size (vb)','weight (wu)',
+  'locktime','input count','output count','input addresses','output addresses','counterparty',
+  'payment hash','payment request','description','category','record type','expires at'
+];
+
+function blueWallet(h,rows) {
+  if (h.length !== blueColumns.length || blueColumns.some((col,i)=>h[i]!==col))
+    fail('Use the original 27-column BlueWallet Accounting CSV, with all columns in export order.');
+  const records=[], seen=new Set();
+  const excluded={outgoing:0,self:0,pending:0};
+  for (const [index,row] of rows.entries()) {
+    const issue = message=>fail('BlueWallet record '+(index+2)+'. '+message);
+    if (row.length!==h.length) issue('Check for missing fields.');
+    const get=key=>row[h.indexOf(key)].trim();
+    const state=get('status'), type=get('type');
+    if (get('payment hash') || get('payment request') || get('expires at') ||
+        ['Failed','Complete','Expired'].includes(state))
+      issue('Use an on-chain wallet export. Lightning histories are unsupported.');
+    const id=get('transaction id').toLowerCase();
+    if (!txPattern.test(id)) issue('Check the transaction ID.');
+    if (seen.has(id)) issue('Repeated transaction ID. Check for duplicate rows.');
+    seen.add(id);
+    const confirmations=get('confirmations');
+    if (!/^(0|[1-9]\d{0,14})$/.test(confirmations) ||
+        state!==(confirmations==='0'?'Pending':'Confirmed'))
+      issue('Check the status and confirmation count.');
+    const pair=(key,optional=false)=>{
+      const sats=get(key+' (sats)'), btc=get(key+' (btc)');
+      if (optional && !sats && !btc) return null;
+      if (!/^-?\d{1,16}$/.test(sats) || !/^-?\d{1,8}\.\d{8}$/.test(btc))
+        issue('Check both the BTC and sats fields for '+key+'.');
+      const value=amount(sats,'sats');
+      if (amount(btc,'BTC')!==value) issue('The BTC and sats fields disagree for '+key+'.');
+      return value;
+    };
+    // Amount already includes any wallet fee. Do not apply the Fee columns again.
+    const sats=pair('amount'), fee=pair('fee',true);
+    if (fee!==null && (fee<0n || sats>0n)) issue('Unexpected fee for this row.');
+    if (!(type==='Receive' && sats>0n || type==='Send' && sats<0n ||
+          type==='Self transfer' && (sats===0n || (fee!==null && sats===-fee))))
+      issue('The type and amount disagree.');
+    const raw=get('date');
+    let date;
+    if (state!=='Pending' || raw) {
+      if (!/^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(raw))
+        issue('Expected a UTC timestamp in the original format.');
+      date=timestamp(raw.slice(0,19));
+    }
+    if (state==='Pending') excluded.pending++;
+    else if (type==='Send') excluded.outgoing++;
+    else if (type==='Self transfer') excluded.self++;
+    else records.push({date,id,sats});
+  }
+  return {source:'BlueWallet',zone:'UTC',records,skipped:rows.length-records.length,excluded};
+}
+
 function wallet(input) {
   const [fields,...rows] = csv(input);
   if (!fields) fail('Choose a transaction history export.');
   const h = fields.map(x => x.trim().toLowerCase());
   if (new Set(h).size !== h.length) fail('Duplicate column name.');
   const has = (...names) => names.every(name => h.includes(name));
+  if (has('transaction id','date') || has('amount (btc)','amount (sats)')) return blueWallet(h,rows);
   let source, zone, date, id, value, unit, confirmations, lightning;
   if (has('date (utc)','txid','label') && h.filter(x=>/^value \((btc|sats?)\)$/.test(x)).length === 1) {
     source='Sparrow'; zone='UTC'; date='date (utc)'; id='txid';
@@ -162,7 +224,11 @@ export function parse(text) {
   if (typeof text !== 'string' || !text.trim()) fail('The file is empty.');
   if (text.length > limit || text.includes('\0')) fail('Choose a UTF-8 text file up to 2 MiB.');
   const input = text.replace(/^\uFEFF/,'');
-  const report = input.includes('<!-- received-funds:start -->') ? markdown(input) : wallet(input);
+  if (/^\s*\{/.test(input)) fail('Choose a transaction history CSV. In BlueWallet choose Accounting. JSONL labels lack the amounts.');
+  // A quoted memo in a CSV can itself contain a log marker.
+  const first=input.split(/\r?\n/,1)[0];
+  const isHistory=/^(?:"?date"?,|"?date \(utc\)"?,|"?transaction_hash"?,|"?oc_transaction_hash"?,|"?timestamp_(?:utc|as_exported)"?,)/i.test(first);
+  const report = !isHistory && input.includes('<!-- received-funds:start -->') ? markdown(input) : wallet(input);
   if (report.records.length + report.skipped > 5000) fail('Use at most 5,000 records at a time.');
   const seen = new Set();
   for (const entry of report.records) {
@@ -188,9 +254,10 @@ export function exportCSV(rows, zone) {
   });
   return [title + ',txid,sats,btc', ...data, ''].join('\r\n');
 }
-// Expose the CSV reader here only to show the two synthetic inputs.
+// Expose the CSV reader here only to show the synthetic inputs.
 export {csv};
 export const examples = {
   "sparrow": "Date (UTC),Label,Value (sats),Balance (sats),Fee (sats),Txid\n2026-03-02 08:18:22,\"Print, A1\",8200,8200,,1111111111111111111111111111111111111111111111111111111111111111\n2026-03-09 12:46:07,Second order,21500,29700,,2222222222222222222222222222222222222222222222222222222222222222\n2026-03-13 23:40:44,Outgoing,-3400,26300,200,3333333333333333333333333333333333333333333333333333333333333333\n2026-03-14 20:17:11,Poster,12400,38700,,4444444444444444444444444444444444444444444444444444444444444444\n2026-03-25 11:03:09,Workshop,56000,94700,,5555555555555555555555555555555555555555555555555555555555555555\n2026-03-27 19:32:18,Card,3200,97900,,6666666666666666666666666666666666666666666666666666666666666666\n2026-04-03 16:29:35,First order,12800,110700,,7777777777777777777777777777777777777777777777777777777777777777\n2026-04-05 02:16:45,\"Print, A2\",17100,127800,,8888888888888888888888888888888888888888888888888888888888888888\nUnconfirmed,Pending,7800,135600,,9999999999999999999999999999999999999999999999999999999999999999\n",
-  "electrum": "oc_transaction_hash,ln_payment_hash,label,confirmations,amount_chain_bc,amount_lightning_bc,fiat_value,network_fee_bc,fiat_fee,timestamp\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,,Order 1,6,0.00012050,0.,,0.,,2026-06-25 15:00:01\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,,Order 2,3,0.00002600,0.,,0.,,2026-06-25 16:04:23\n,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,Lightning payment,,0.,0.00002320,,0.,,2026-06-25 17:33:00\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd,,Pending,0,0.00005000,0.,,0.,,\n"
+  "electrum": "oc_transaction_hash,ln_payment_hash,label,confirmations,amount_chain_bc,amount_lightning_bc,fiat_value,network_fee_bc,fiat_fee,timestamp\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,,Order 1,6,0.00012050,0.,,0.,,2026-06-25 15:00:01\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,,Order 2,3,0.00002600,0.,,0.,,2026-06-25 16:04:23\n,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,Lightning payment,,0.,0.00002320,,0.,,2026-06-25 17:33:00\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd,,Pending,0,0.00005000,0.,,0.,,\n",
+  "bluewallet": "Date,Transaction ID,Type,Amount (BTC),Amount (sats),Fee (BTC),Fee (sats),Memo,Status,Confirmations,Block Hash,Version,Size (bytes),Virtual Size (vB),Weight (WU),Locktime,Input Count,Output Count,Input Addresses,Output Addresses,Counterparty,Payment Hash,Payment Request,Description,Category,Record Type,Expires At\n2026-04-01T00:00:00.000Z,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,Receive,0.00001500,1500,,,April sample,Confirmed,2,,,,,,,,,,,,,,,,,\n2026-03-31T23:59:59.000Z,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,Receive,0.00055000,55000,,,\"Poster, A3\",Confirmed,4,,,,,,,,,,,,,,,,,\n,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,Receive,0.00098000,98000,,,Awaiting block,Pending,0,,,,,,,,,,,,,,,,,\n2026-03-19T12:40:28.000Z,dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd,Self transfer,-0.00000122,-122,0.00000122,122,Wallet move,Confirmed,1740,,,,,,,,,,,,,,,,,\n2026-03-15T09:03:30.000Z,eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,Send,-0.00012600,-12600,0.00000600,600,Paper,Confirmed,2319,,,,,,,,,,,,,,,,,\n2026-03-02T04:42:01.000Z,ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,Self transfer,0.00000000,0,,,No change,Confirmed,3975,,,,,,,,,,,,,,,,,\n2026-03-01T00:00:00.000Z,9999999999999999999999999999999999999999999999999999999999999999,Receive,0.00045000,45000,,,\"Print \"\"A4\"\"\",Confirmed,4240,,,,,,,,,,,,,,,,,\n"
 };

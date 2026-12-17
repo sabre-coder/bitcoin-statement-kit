@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const read = path => readFileSync(new URL(path,import.meta.url),'utf8');
 const parser = read('src/receipts.mjs').replace(/^export /gm,'');
-const sample=JSON.stringify(read('samples/sparrow.csv')).replaceAll('<','\\u003c');
+const sample=JSON.stringify(['sparrow','electrum','bluewallet'].map(w=>read('samples/'+w+'.csv'))).replaceAll('<','\\u003c');
 // Match the independently decoded images published with the licence and support guide.
 // Keep image bytes local. Do not substitute a third-party QR generation service.
 function qr(path, digest) {

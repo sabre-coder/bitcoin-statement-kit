@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Electrum and Sparrow CSV exports · How to total incoming bitcoin</title>
-  <meta name="description" content="Find the transaction history export in Sparrow or Electrum. Compare sats with BTC, download fictional CSVs in both units and total incoming bitcoin offline.">
+  <title>BlueWallet, Electrum and Sparrow CSV exports · Incoming bitcoin</title>
+  <meta name="description" content="Find the Accounting CSV in BlueWallet or the history export in Sparrow or Electrum. Compare sats with BTC, download fictional CSVs in both units and total incoming bitcoin offline.">
   <link rel="canonical" href="https://sabre-coder.github.io/bitcoin-statement-kit/">
   <link rel="license" href="LICENSE.txt">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%2307473b'/%3E%3Cpath fill='%23c7ecab' d='M8 7h18v20l-5-3-4 3-4-3-5 3z'/%3E%3Cpath d='M12 12h10m-10 5h6' stroke='%2307473b' stroke-width='2.5'/%3E%3C/svg%3E">
   <meta property="og:title" content="How to total incoming bitcoin in a wallet CSV">
-  <meta property="og:description" content="Compare two fictional Sparrow and Electrum exports, row by row. Use the free parser offline.">
+  <meta property="og:description" content="Compare fictional BlueWallet, Sparrow and Electrum exports, row by row. Use the free parser offline.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://sabre-coder.github.io/bitcoin-statement-kit/">
   <link rel="stylesheet" href="guide.css">
@@ -41,7 +41,7 @@
     <div>
       <p class="overline">Wallet history · CSV guide</p>
       <h1>How much bitcoin<br> came in this month?</h1>
-      <p class="lead">Use a Sparrow or Electrum transaction export to total confirmed, incoming on-chain amounts. Try the method below with fictional data.</p>
+      <p class="lead">Use a BlueWallet, Sparrow or Electrum transaction export to total confirmed, incoming on-chain amounts. Try the method below with fictional data.</p>
       <a class="quick-link" href="#export">Jump to the export steps <span aria-hidden="true">↓</span></a>
     </div>
     <div class="annotation">
@@ -60,6 +60,7 @@
       <div id="wallet" role="group" aria-label="Example wallet">
         <button data-wallet="sparrow" aria-pressed="true">Sparrow</button>
         <button data-wallet="electrum" aria-pressed="false">Electrum</button>
+        <button data-wallet="bluewallet" aria-pressed="false">BlueWallet</button>
       </div>
       <label class="select">Period <select id="period"></select></label>
     </div>
@@ -116,6 +117,25 @@
     </div>
   </section>
 
+  <section id="bluewallet" class="manual pair" aria-labelledby="blue-title">
+    <div>
+      <h2 id="blue-title">Where is BlueWallet’s CSV?</h2>
+      <p>For an on-chain wallet in BlueWallet 8.0.4, go to <strong>Wallet Details → Export History → Accounting</strong> and choose CSV. Keep the file private. It may contain memos and addresses. The Wallet Labels option saves a BIP-329 JSONL backup, which lacks the amounts needed here.</p>
+      <p>Use the original 27-column CSV. Each <strong>Confirmed</strong> receive must have at least one confirmation. Check that <code>Amount (BTC)</code> and <code>Amount (sats)</code> agree. The amount already includes any fee charged to your wallet. Dates are UTC.</p>
+      <p class="references"><a href="https://github.com/BlueWallet/BlueWallet/pull/9085">Export options</a> · <a href="https://github.com/BlueWallet/BlueWallet/blob/v8.0.4/blue_modules/wallet-history-export.ts#L66-L221">BlueWallet 8.0.4 fields</a> · <a href="https://github.com/sabre-coder/bitcoin-statement-kit/blob/main/samples/bluewallet.csv">Fictional CSV</a></p>
+    </div>
+    <article class="compare">
+      <h3>A payment either side of midnight</h3>
+      <p>In the example, 45,000 sats arrived on 1 March. These two later entries are a second apart.</p>
+      <dl>
+        <div><dt>31 Mar</dt><dd>23:59:59 UTC</dd><dd>55,000 sats</dd></div>
+        <div><dt>1 Apr</dt><dd>00:00:00 UTC</dd><dd>1,500 sats</dd></div>
+      </dl>
+      <p>The March total is <strong>100,000 sats</strong>. The April receipt belongs on the next statement. Pending rows, sends and self-transfers are excluded.</p>
+      <a id="try-blue" hidden href="#example">See the BlueWallet example ↑</a>
+    </article>
+  </section>
+
   <section id="units" class="manual pair" aria-labelledby="units-title">
     <div>
       <h2 id="units-title">Sparrow CSV in sats or BTC?</h2>
@@ -162,7 +182,7 @@ console.log(month.total.toString(), 'sats');</code></pre>
   </section>
   <section class="manual limits" aria-labelledby="limit-title">
     <h2 id="limit-title">Why the totals can differ</h2>
-    <p>Sparrow uses UTC dates. The parser preserves Electrum’s exported calendar time without assuming a timezone. That distinction matters near a month boundary. A wallet may group transactions or include transfers between accounts you own. The result is a sum of positive wallet entries. It cannot establish revenue, profit, ownership or proof of payment.</p>
+    <p>BlueWallet and Sparrow use UTC dates. The parser preserves Electrum’s exported calendar time without assuming a timezone. That distinction matters near a month boundary. A wallet may group transactions or include transfers between accounts you own. The result is a sum of positive wallet entries. It cannot establish revenue, profit, ownership or proof of payment.</p>
   </section>
 </main>
 <footer>

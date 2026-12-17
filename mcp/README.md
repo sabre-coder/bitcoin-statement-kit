@@ -65,7 +65,7 @@ Ask the assistant to call `bitcoin_incoming_months` for `2026-03`. The optional 
 ## Limits
 
 - Keep separate sources apart. Combining overlapping exports can double count a transaction. Positive on-chain rows may include transfers between your own accounts. Figures cannot establish income, ownership, settlement or profit.
-- The [parser](../src/receipts.mjs) accepts up to 2 MiB and 5,000 records. Sparrow and Bitcoin Receipt Log use UTC. Electrum keeps the exported times. A zero means no included entries in that period in this file. Check export coverage first.
+- The [parser](../src/receipts.mjs) accepts up to 2 MiB and 5,000 records. BlueWallet Accounting CSV, Sparrow and Bitcoin Receipt Log use UTC. Electrum keeps the exported times. A zero means no included entries in that period in this file. Check export coverage first.
 - The [server](server.mjs) reads one fixed summary at startup. A tool call cannot select another file, connect to a wallet, initiate a payment or retrieve individual entries. The only input field is the optional month. There is no network listener, automatic lookup or telemetry.
 - The [protocol adapter](protocol.mjs) implements a small subset of [MCP over stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio) and the older [initialisation flow](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle). The 1 MiB request limit applies per line. The tests cover local requests and outputs. A Codex CLI 0.163.0 inventory check discovered the tool. Client support varies.
 

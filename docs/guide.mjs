@@ -27,6 +27,14 @@ function changeWallet(next) {
         reason:date==='Unconfirmed'?'Pending':n<0?'Outgoing':''
       };
     }
+    if(wallet==='bluewallet') {
+      const type=get('Type');
+      return {
+        date:get('Date').slice(0,10), id:get('Transaction ID'), label:get('Memo'),
+        amount:num(BigInt(get('Amount (sats)'))),
+        reason:get('Status')==='Pending'?'Pending':type==='Send'?'Outgoing':type==='Self transfer'?'Self':''
+      };
+    }
     const onChain=get('oc_transaction_hash');
     const settled=Number(get('confirmations'))>0;
     const value=get(onChain?'amount_chain_bc':'amount_lightning_bc');
@@ -70,7 +78,9 @@ function draw(){
     return bar;
   }));
   el('message').textContent=[report.source,monthName(month),el('tally').textContent,num(result.total)+' sats'].join('. ');
-  el('explanation').textContent=wallet==='sparrow'
+  el('explanation').textContent=wallet==='bluewallet'
+    ? 'The BTC and sats amounts agree. Only confirmed on-chain receipts count. Self means a transfer within this wallet.'
+    : wallet==='sparrow'
     ? 'Each green segment represents one included amount. Outgoing and pending rows stay out of the total.'
     : 'Each green segment represents one included amount. The original uses BTC. This example displays whole sats and keeps the original dates.';
 }
@@ -87,8 +97,13 @@ for(const button of wallets) button.addEventListener('click',()=>changeWallet(bu
 el('period').addEventListener('change',draw);
 el('download').addEventListener('click',()=>download(el('period').value||'all',exportCSV(result.rows,report.zone)));
 el('raw').addEventListener('click',()=>download('original',examples[wallet]));
-changeWallet('sparrow');
+el('try-blue').addEventListener('click',()=>{
+  changeWallet('bluewallet');
+  document.querySelector('[data-wallet="bluewallet"]').focus({preventScroll:true});
+});
+changeWallet(location.hash==='#bluewallet'?'bluewallet':'sparrow');
 el('example').hidden=false;
+el('try-blue').hidden=false;
 
 for(const button of document.querySelectorAll('[data-unit]')){
   const unit=button.dataset.unit;

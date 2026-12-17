@@ -77,7 +77,8 @@
     <dl><div><dt>Source</dt><dd id="source"></dd></div>
       <div><dt>Incoming</dt><dd id="included"></dd></div>
       <div><dt>Excluded</dt><dd id="skipped"></dd></div></dl>
-    <p>Wallet imports skip outgoing, zero, unconfirmed and Lightning-only rows. Labels and balances stay out of exports.</p>
+    <p id="reasons" hidden></p>
+    <p>This summary uses the amounts in your file. It cannot verify payments. The export omits labels and balances. Keep the transaction IDs private.</p>
     <button id="reset" class="text" hidden>Clear file &amp; return to sample</button>
    </section>
   </aside>
@@ -88,6 +89,7 @@
   <div class="dialogHead"><h2 id="helpTitle">Open a history file</h2><button class="quiet close" aria-label="Close help"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button></div>
   <p>Choose a UTF-8 file with up to 5,000 rows. Use your transaction history only. Never select a wallet, key or recovery phrase.</p>
   <ul><li><strong>Electrum</strong> · Wallet → History → Export. Choose CSV and use a decimal point. Dates keep the time in the file.</li>
+  <li><strong>BlueWallet 8.0.4</strong> · From Wallet Details use Export History → Accounting → CSV. Choose an on-chain wallet. Keep all 27 original columns. The labels backup lacks the amounts. Dates use UTC.</li>
   <li><strong>Sparrow</strong> · Use the Transactions screen’s CSV export with Date (UTC) and Value (BTC) or Value (sats).</li>
   <li><strong>Bitcoin Receipt Log</strong> · Open RECEIPTS.md with its original markers.</li>
   <li><strong>Custom CSV</strong> · Use the header <code>timestamp_utc,txid,sats</code> with dates like <code>2026-03-09 08:30:00</code>, full 64-digit hex IDs and positive integer satoshi amounts.</li></ul>

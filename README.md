@@ -1,16 +1,21 @@
 # Bitcoin Statement Kit
 
-Turn an Electrum or Sparrow wallet history CSV into a monthly list of incoming
+Turn a BlueWallet, Electrum or Sparrow history CSV into a monthly list of incoming
 bitcoin. Download a clean CSV or save a printable statement with your business
 name and reference. One offline HTML file, no accounts, external libraries,
 wallet connection or tracking.
 
-**[Download the kit](https://github.com/sabre-coder/bitcoin-statement-kit/releases/download/v1.0.1/Bitcoin-Statement-Kit.html)**
-· [Try two fictional exports](https://sabre-coder.github.io/bitcoin-statement-kit/)
+**[Download the kit](https://github.com/sabre-coder/bitcoin-statement-kit/releases/download/v1.0.2/Bitcoin-Statement-Kit.html)**
+· [Try three fictional exports](https://sabre-coder.github.io/bitcoin-statement-kit/)
 · [Preview a fictional statement](sample-statement.pdf)
-· [Verify version 1.0.1](https://github.com/sabre-coder/bitcoin-statement-kit/blob/v1.0.1/SHA256SUMS)
+· [Verify version 1.0.2](https://github.com/sabre-coder/bitcoin-statement-kit/blob/v1.0.2/SHA256SUMS)
 
 ![Fictional wallet with five incoming entries for March, a daily chart and CSV and print controls](preview.png)
+
+**Using BlueWallet?** [Find the Accounting CSV](https://sabre-coder.github.io/bitcoin-statement-kit/#bluewallet)
+and try the [fictional export](samples/bluewallet.csv). In March the two
+confirmed receipts total 100,000 sats. A payment one second after the last
+March receipt belongs to April.
 
 **Need to convert the complete Sparrow export?** The [free unit check](units/README.md)
 converts sats and BTC for every value, running balance and fee. Compare
@@ -84,6 +89,28 @@ value 2,300,000,000,000,000 wei. No token or contract approval is needed.
 
 </details>
 
+## BlueWallet Accounting CSV
+
+In BlueWallet 8.0.4, open Wallet Details for an on-chain wallet, then use
+**Export History → Accounting → CSV**. The [history export guide](https://github.com/BlueWallet/BlueWallet/pull/9085)
+explains the difference between accounting records and a Wallet Labels
+backup. Keep the file private. It can include addresses, memos and other
+identifying details. The public demo only uses fictional data.
+
+Transfer the original CSV privately to your desktop. Open it in the
+downloaded kit. Check the whole-file counts for pending, outgoing and
+self-transfer rows. The importer compares BTC with sats for each amount
+and any recorded fee. It counts positive **Confirmed** receives only.
+Wallet changes already include fees charged to the wallet.
+The UTC period uses the date from the file, down to the second.
+Compare the resulting entries with your original history before use.
+
+Use an on-chain export with all 27 fields. Older four-column files lack
+the confirmation data used here. Lightning histories and BIP-329 JSONL
+label backups are unsupported. The bundled example is fictional.
+The format was checked against the published source and synthetic data.
+No real wallet files were tested.
+
 ## Supported files
 
 See [where to export Sparrow and Electrum history](https://sabre-coder.github.io/bitcoin-statement-kit/#export)
@@ -91,6 +118,7 @@ and how to check a month's incoming total against your wallet.
 
 | Source | Required format | Example |
 | --- | --- | --- |
+| [BlueWallet 8.0.4](https://github.com/BlueWallet/BlueWallet/blob/v8.0.4/blue_modules/wallet-history-export.ts#L66-L221) | On-chain Accounting CSV, original column order, UTC dates and both amount units | [CSV](samples/bluewallet.csv) |
 | [Sparrow](https://github.com/sparrowwallet/sparrow/blob/master/src/main/java/com/sparrowwallet/sparrow/io/WalletTransactions.java) | Transactions CSV with Date (UTC), Label, Value (BTC) or Value (sats) and Txid | [CSV](samples/sparrow.csv) |
 | [Electrum](https://github.com/spesmilo/electrum/blob/master/electrum/wallet.py) | On-chain BTC values in history CSV, with either oc_transaction_hash and amount_chain_bc or transaction_hash and value | [CSV](samples/electrum.csv) |
 | [Bitcoin Receipt Log](https://github.com/sabre-coder/bitcoin-receipt-log) | Original, marked block of receipts in RECEIPTS.md | [Markdown](samples/RECEIPTS.md) |
@@ -120,7 +148,7 @@ receipt logs. Unsupported export versions may need the custom format.
 ## From the command line
 
 The [Wallet History CSV skill](skills/wallet-history-csv) works with Node.js 22
-or later. It uses the same parser as the offline app. Run it locally or with
+or later. The version in this repository uses the same parser as the offline app. Older skill bundles predate BlueWallet support. Run it locally or with
 a trusted agent. Try the bundled fictional data first.
 
 ```sh

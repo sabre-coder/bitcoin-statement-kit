@@ -6,7 +6,7 @@ export const modern='2026-07-28';
 export const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 export const key='io.modelcontextprotocol/';
 const versions=[modern,...legacy];
-const info={name:'bitcoin-months',version:'1.0.0'};
+const info={name:'bitcoin-months',version:'1.1.0'};
 const capabilities={tools:{listChanged:false}};
 const cache={cacheScope:'private',ttlMs:0};
 const instructions='Report only the selected monthly incoming amounts from the configured example or reviewed summary. '+
@@ -19,12 +19,12 @@ const entriesField={type:'integer',minimum:0,maximum:5000};
 const schema=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
 export const tool={
   name:toolName,title:'Incoming Bitcoin by month',
-  description:'Read reviewed monthly totals of incoming on-chain bitcoin from an Electrum or Sparrow history, a Bitcoin Receipt Log or a standard CSV. '+
+  description:'Read reviewed monthly totals of incoming on-chain bitcoin from a BlueWallet, Electrum or Sparrow history, a Bitcoin Receipt Log or a standard CSV. '+
     'With no month, return all selected periods. No addresses, file paths, keys or transaction IDs are accepted. Check mode before interpreting totals.',
   inputSchema:{type:'object',properties:{month:{...monthField,description:'One selected month, e.g. 2026-03. Omit to see all selected months.'}},additionalProperties:false},
   outputSchema:schema({
     mode:{type:'string',enum:['example','reviewed']},
-    source:{type:'string',enum:['Sparrow','Electrum','Bitcoin Receipt Log','Standard CSV']},
+    source:{type:'string',enum:['Sparrow','Electrum','BlueWallet','Bitcoin Receipt Log','Standard CSV']},
     timeBasis:{type:'string',enum:['UTC','as exported']},
     months:{type:'array',minItems:1,maxItems:12,items:schema({month:monthField,entries:entriesField,sats:satsField,btc:btcField})},
     selectedEntries:entriesField,selectedSats:satsField,selectedBtc:btcField,note:{type:'string'}

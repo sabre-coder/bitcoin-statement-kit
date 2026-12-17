@@ -50,7 +50,7 @@ test('displayed prices and public addresses agree with both guides',()=>{
 test('swapped request images stop the build before output',()=>{
   const dir=mkdtempSync(join(tmpdir(),'statement-qr-'));
   try {
-    for(const path of ['build.mjs','samples/sparrow.csv','src/receipts.mjs','support/bitcoin.png']){
+    for(const path of ['build.mjs','samples/sparrow.csv','samples/bluewallet.csv','samples/electrum.csv','src/receipts.mjs','support/bitcoin.png']){
       mkdirSync(dirname(join(dir,path)),{recursive:true});
       copyFileSync(join(root,path),join(dir,path));
     }

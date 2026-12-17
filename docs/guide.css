@@ -73,6 +73,16 @@ td:last-child::before{display:inline-block;content:"";border-radius:50%;width:6p
 .manual{padding:52px 0;border-bottom:1px solid var(--line)}
 .wallets,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9%}
 .wallets{margin-top:28px}
+#try-blue{display:inline-block;margin-top:18px;font-weight:600}
+#example,#bluewallet{scroll-margin-top:18px}
+@media(min-width:801px) and (max-width:975px) {
+  #wallet button{padding-inline:9px}
+}
+@media(min-width:541px) and (max-width:680px) {
+  .panel-head{flex-wrap:wrap;gap:10px}
+  #wallet{flex:1}
+  #wallet button{flex:1;padding-inline:6px}
+}
 .manual p{color:#37514a;margin-top:15px;max-width:76ch}
 .manual strong{color:var(--ink)}
 .references,footer{font-size:14px}
@@ -120,7 +130,7 @@ footer .width{color:var(--quiet);padding:23px 0 34px}
  .select{width:100%;justify-content:space-between;font-size:14px}
  .select select{flex-basis:67%}
  #wallet{width:100%}
- #wallet button{flex:1;padding-block:9px}
+ #wallet button{flex:1;padding:9px 4px;font-size:clamp(13px,3.8vw,14px)}
  .total{display:flex;align-items:flex-start;padding:21px 16px}
  .total .overline{font-size:11px}
  #totals-graphic{max-width:none}

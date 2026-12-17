@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const sampleCSV = /*SAMPLE*/;
+const sampleFiles = /*SAMPLE*/;
+const sampleCSV = sampleFiles[0];
 const format = value => value.toLocaleString('en-US');
 const printDate = (date, opts) => new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{...opts,timeZone:'UTC'});
 const labelMonth = m => printDate(m+'-01',{year:'numeric',month:'long'});
@@ -14,12 +15,16 @@ function loadReport(next, isDemo) {
   $('period').replaceChildren(new Option('All dates',''));
   for (const m of new Set(report.records.map(r => r.date.slice(0,7)).reverse()))
     $('period').add(new Option(labelMonth(m), m));
-  if (demo) $('period').value='2026-03';
+  if (demo && report.records.length) $('period').value=report.records[0].date.slice(0,7);
   $('mode').textContent=demo ? 'Fictional sample' : 'Local file';
   $('mode').classList.toggle('live',!demo);
-  $('summary').textContent=demo ? 'Try the sample or open an Electrum, Sparrow or receipt log export.' :
+  $('summary').textContent=demo ? 'Open a BlueWallet, Sparrow or Electrum export, or a receipt log.' :
     'Review your incoming rows. Nothing is uploaded.';
-  $('reset').hidden=demo;
+  $('reset').hidden=demo && report.source==='Sparrow';
+  const omitted=report.excluded;
+  $('reasons').hidden=!omitted;
+  $('reasons').textContent=omitted ?
+    'BTC and sats agree. Excluded from this file · Outgoing '+omitted.outgoing+' · Self transfers '+omitted.self+' · Pending '+omitted.pending : '';
   $('source').textContent=report.source;
   $('included').textContent=format(report.records.length);
   $('skipped').textContent=format(report.skipped);
@@ -127,7 +132,8 @@ $('file').onchange=async()=>{
     const input=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
     if (current===fileVersion) {
       const next=parse(input);
-      const sample=input.trim().replaceAll('\r','')===sampleCSV.trim();
+      const normalised=input.trim().replaceAll('\r','');
+      const sample=sampleFiles.some(s=>normalised===s.trim().replaceAll('\r',''));
       loadReport(next,sample);
     }
   } catch (error) {

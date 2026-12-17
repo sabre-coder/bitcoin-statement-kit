@@ -4,6 +4,7 @@
 const format='bitcoin-months/1';
 const formats=new Map([
   ['Sparrow',['UTC']],
+  ['BlueWallet',['UTC']],
   ['Electrum',['as exported']],
   ['Standard CSV',['UTC','as exported']],
   ['Bitcoin Receipt Log',['UTC']]

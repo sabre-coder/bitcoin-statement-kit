@@ -53,6 +53,25 @@ test('explicit selection excludes other months, labels and all identifiers',()=>
  assert.doesNotMatch(emitted(r),/PrivateNote|Pending|drop me|2026-04|[a-f0-9]{64}|21[,.]?500|label|08:18/);
  assert.match(r.stderr,/2 rows skipped/);
 });
+test('BlueWallet keeps only the reviewed UTC month and total',()=>{
+ const raw=sample('bluewallet.csv');
+ const out=run('prepare',[month],raw);
+ assert.equal(out.status,0,out.stderr);
+ assert.match(out.stderr,/4 rows skipped/);
+ const data=decode(out.stdout);
+ assert.equal(data.source,'BlueWallet');
+ assert.equal(data.timeBasis,'UTC');
+ assert.deepEqual(data.months,[{month,entries:2,sats:'100000'}]);
+ assert.throws(()=>checked({...data,timeBasis:'as exported'}));
+ const result=protocol(data,'reviewed')(invoke({month})).result;
+ assert.equal(result.structuredContent.selectedSats,'100000');
+ assert.equal(result.structuredContent.source,'BlueWallet');
+ assert.doesNotMatch(out.stdout+JSON.stringify(result),/Awaiting|Poster|April|2026-04|[a-f0-9]{64}|45[,.]?000|55[,.]?000/);
+ const issue=run('prepare',[month],raw.replace('0.00045000','0.00045001'));
+ assert.notEqual(issue.status,0);
+ assert.equal(issue.stdout,'');
+ assert.doesNotMatch(issue.stderr,/A4|[a-f0-9]{64}/);
+});
 test('supports the other history sources and keeps the original time basis',()=>{
  for(const [file,source,basis,period,sats] of [['electrum.csv','Electrum','as exported','2026-06','14650'],['RECEIPTS.md','Bitcoin Receipt Log','UTC','2026-02','975'],['RECEIPTS.md','Bitcoin Receipt Log','UTC','2026-01','8450']]){
   const raw=sample(file);

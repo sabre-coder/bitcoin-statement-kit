@@ -1,6 +1,6 @@
 ---
 name: wallet-history-csv
-description: Summarise incoming on-chain bitcoin by month from a local Electrum or Sparrow transaction history or a Bitcoin Receipt Log Markdown file. Export an optional label-free CSV. For offline wallet history work only.
+description: Summarise incoming on-chain bitcoin by month from a local BlueWallet, Electrum or Sparrow transaction history or a Bitcoin Receipt Log Markdown file. Export an optional label-free CSV. For offline wallet history work only.
 license: MIT
 ---
 
@@ -18,7 +18,9 @@ node scripts/summary.mjs --month 2026-03 < assets/sparrow.csv
 
 Expect five rows totalling 101,300 sats, two incoming rows outside March and two skipped rows. Omit the month to include all periods. Other fictional inputs are [Electrum](assets/electrum.csv) and [a receipt log](assets/RECEIPTS.md). Use UTF-8, up to 2 MiB and 5,000 records. Use Electrum's BTC unit with a decimal point, or Sparrow's BTC or sats columns.
 
-Report the source, selected period, time basis, included count, other-period count, skipped count across the input and exact total. Amounts in JSON are decimal strings. Keep the exported time basis for Electrum. Preserve UTC for Sparrow and the receipt log. Keep files and sources separate to avoid double counting.
+For BlueWallet 8.0.4 use the original 27-column Accounting CSV from an on-chain wallet. The export must have UTC dates and consistent BTC and sats amounts. The labels backup and Lightning history are unsupported. Do not try to reconstruct missing fields. Only confirmed positive receives are counted.
+
+Report the source, selected period, time basis, included count, other-period count, skipped count across the input and exact total. Amounts in JSON are decimal strings. Keep the exported time basis for Electrum. Preserve UTC for BlueWallet, Sparrow and the receipt log. Keep files and sources separate to avoid double counting.
 
 ## Optional local export
 
