@@ -6,6 +6,7 @@ name and reference. One offline HTML file, no accounts, external libraries,
 wallet connection or tracking.
 
 **[Download the kit](https://github.com/sabre-coder/bitcoin-statement-kit/releases/download/v1.0.0/Bitcoin-Statement-Kit.html)**
+· [Try two fictional exports](https://sabre-coder.github.io/bitcoin-statement-kit/)
 · [Preview a fictional statement](sample-statement.pdf)
 · [Verify the file](SHA256SUMS)
 
@@ -66,6 +67,9 @@ value 2,300,000,000,000,000 wei. No token or contract approval is needed.
 </details>
 
 ## Supported files
+
+See [where to export Sparrow and Electrum history](https://sabre-coder.github.io/bitcoin-statement-kit/#export)
+and how to check a month's incoming total against your wallet.
 
 | Source | Required format | Example |
 | --- | --- | --- |
