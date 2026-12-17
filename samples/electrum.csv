@@ -1,0 +1,5 @@
+oc_transaction_hash,ln_payment_hash,label,confirmations,amount_chain_bc,amount_lightning_bc,fiat_value,network_fee_bc,fiat_fee,timestamp
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,,Order 1,6,0.00012050,0.,,0.,,2026-06-25 15:00:01
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,,Order 2,3,0.00002600,0.,,0.,,2026-06-25 16:04:23
+,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,Lightning payment,,0.,0.00002320,,0.,,2026-06-25 17:33:00
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd,,Pending,0,0.00005000,0.,,0.,,

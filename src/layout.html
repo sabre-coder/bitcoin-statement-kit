@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Bitcoin Statement Kit · Offline receipts</title>
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="sheet" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h4"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header class="top screen">
+ <div class="wrap">
+ <div class="wordmark"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><path fill="#07554b" d="M2 2h32v32H2z"/><path d="M10 12h17M8 18h14m-11 6h15" fill="none" stroke="#b8f3cc" stroke-width="3"/><circle cx="26" cy="18" r="1.6" fill="#ffbb7c"/></svg>Bitcoin Statement Kit</div>
+ <div class="topright"><span class="offline"><span></span>Offline</span><button id="how" class="subtle">How it works</button></div>
+ </div>
+</header>
+<main class="wrap">
+ <section class="lead screen" aria-labelledby="title">
+  <div><span class="eyebrow" id="mode">Fictional sample</span>
+    <h1 id="title">Incoming bitcoin</h1>
+    <p id="summary">Explore a fictional wallet or open your own history.</p>
+  </div>
+  <div class="fileArea">
+   <button class="solid" id="import"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg>Open history file</button>
+   <input type="file" accept=".csv,.md,text/csv,text/markdown" id="file" hidden>
+   <span>CSV or RECEIPTS.md · 2 MiB max</span>
+  </div>
+ </section>
+ <div id="error" class="alert screen" role="alert" hidden></div>
+ <section id="after" class="thanks screen" aria-label="Export status" hidden>
+   <p id="afterText" role="status"></p>
+   <div><button id="tip" class="plain">Leave a tip</button><button id="dismiss" class="quiet" aria-label="Dismiss download notice"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button></div>
+ </section>
+ <div class="grid">
+  <article class="paper" aria-label="Selected statement">
+   <div id="printHeading"><strong id="owner"></strong><div id="ref"></div><h1>Bitcoin receipts</h1><div id="documentMeta"></div></div>
+   <div class="paperHead">
+    <div><p class="key">Total received</p>
+    <div class="amount"><span id="total"></span> <span>sats</span></div>
+    <div id="btc"></div></div>
+    <label class="screen">Period<select id="period"></select></label>
+   </div>
+   <div class="graph screen" id="graph" role="img" aria-label="Receipts by day"></div>
+   <div class="ends screen"><span id="begin"></span><span id="peak"></span><span id="end"></span></div>
+   <div class="tablebar"><h2 id="recordCount">Transactions</h2><span id="zone"></span></div>
+   <table>
+     <caption class="sr">Incoming bitcoin transactions by date and time</caption>
+     <thead><tr><th scope="col">Date &amp; time</th><th scope="col">Transaction ID</th><th scope="col">Sats</th></tr></thead>
+     <tbody id="records"></tbody>
+   </table>
+   <p id="empty" hidden>No incoming payments in this export. Check the source file and the excluded row count.</p>
+   <div class="pageEnd screen" hidden id="pageEnd">
+    <span id="pageLabel"></span><div><button class="plain" id="prev">Previous</button> <button class="plain" id="next">Next</button></div>
+   </div>
+   <p class="note" id="disclaimer">Based on the selected file. Entries may include self-transfers. This summary cannot establish payment, settlement or income.</p>
+  </article>
+  <aside class="screen">
+   <section class="exportbox" aria-labelledby="exportTitle">
+    <h2 id="exportTitle">Export statement</h2>
+    <p id="exportDetail"></p>
+    <button class="solid wide" id="csv"><svg class="icon" aria-hidden="true"><use href="#save"/></svg>Download CSV</button>
+    <button class="plain wide" id="print"><svg class="icon" aria-hidden="true"><use href="#sheet"/></svg>Print or save PDF</button>
+    <p class="price">CSV is free for everyone. Personal PDFs are free. A business licence covers branded work statements.</p>
+    <button class="text" id="business">View business licence</button>
+   </section>
+   <section class="info">
+    <h2>About this file</h2>
+    <dl><div><dt>Source</dt><dd id="source"></dd></div>
+      <div><dt>Incoming</dt><dd id="included"></dd></div>
+      <div><dt>Excluded</dt><dd id="skipped"></dd></div></dl>
+    <p>Wallet imports skip outgoing, zero, unconfirmed and Lightning-only rows. Labels and balances stay out of exports.</p>
+    <button id="reset" class="text" hidden>Clear file &amp; return to sample</button>
+   </section>
+  </aside>
+ </div>
+ <footer class="screen"><span>Bitcoin Statement Kit &nbsp; 1.0</span><span>Files stay on this device.</span></footer>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dialogHead"><h2 id="helpTitle">Open a history file</h2><button class="quiet close" aria-label="Close help"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button></div>
+  <p>Choose a UTF-8 file with up to 5,000 rows. Use your transaction history only. Never select a wallet, key or recovery phrase.</p>
+  <ul><li><strong>Electrum</strong> · Wallet → History → Export. Choose CSV and use a decimal point. Dates keep the time in the file.</li>
+  <li><strong>Sparrow</strong> · Use the Transactions screen’s CSV export with Date (UTC) and Value (BTC) or Value (sats).</li>
+  <li><strong>Bitcoin Receipt Log</strong> · Open RECEIPTS.md with its original markers.</li>
+  <li><strong>Custom CSV</strong> · Use the header <code>timestamp_utc,txid,sats</code> with dates like <code>2026-03-09 08:30:00</code>, full 64-digit hex IDs and positive integer satoshi amounts.</li></ul>
+  <p>The kit reads the file locally. It makes no network requests and never checks chain data. Review the original before sharing. A transaction ID can reveal private financial activity.</p>
+  <p>Choose a month to filter. CSV and printed copies include all selected rows, including those on other pages. Turn off browser headers and footers to keep local file paths out of PDFs.</p>
+  <button class="plain close">Got it</button>
+</dialog>
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="dialogHead"><h2 id="setupTitle">Print statement</h2><button class="quiet close" aria-label="Close print options"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button></div>
+  <p id="printDetails"></p>
+  <label>Use<select id="use"><option value="personal">Personal · free</option><option value="business">Business · branded PDF</option></select></label>
+  <div id="brand" hidden>
+    <label>Business name<input id="brandName" type="text" autocomplete="off" maxlength="60" placeholder="Example Studio"></label>
+    <label>Reference (optional)<input id="reference" type="text" autocomplete="off" maxlength="60" placeholder="March reconciliation"></label>
+    <div id="licenceCheck">
+     <p>One payment covers this version for one business. <button class="text" id="payLink">See price and payment details</button></p>
+     <label class="check"><input type="checkbox" id="paid">I have a licence for this business.</label>
+    </div>
+  </div>
+  <p>Choose “Save as PDF” in the print dialog. Turn off browser headers and footers to hide the file path.</p>
+  <button class="solid wide" id="confirmPrint">Open print dialog</button>
+</dialog>
+<dialog id="payments" aria-labelledby="paymentTitle">
+  <div class="dialogHead"><h2 id="paymentTitle">Business licence</h2><button class="quiet close" aria-label="Close payment options"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button></div>
+  <p id="purpose"></p>
+  <label>Network<select id="network"><option value="btc">Bitcoin mainnet · on-chain</option><option value="eth">Ethereum mainnet · native ETH</option></select></label>
+  <div class="payment">
+    <div class="key" id="amountLabel"></div><strong id="due"></strong>
+    <div id="equivalent"></div><code id="address"></code>
+    <button class="plain" id="copy">Copy address</button><span id="copyStatus" role="status"></span>
+  </div>
+  <p id="terms"></p>
+  <p>This file cannot send money or check payment. Verify the address, asset and network independently. Account for any wallet or network fee on top.</p>
+  <button class="subtle close">Return to statement</button>
+</dialog>
+<noscript>Open this file in a browser with JavaScript enabled.</noscript>
+<script>
+/*LICENSE*/
+/*PARSER*/
+/*CLIENT*/
+</script>
+</body>
+</html>

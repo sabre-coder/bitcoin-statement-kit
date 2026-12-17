@@ -1,0 +1,226 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const sampleCSV = /*SAMPLE*/;
+const format = value => value.toLocaleString('en-US');
+const printDate = (date, opts) => new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{...opts,timeZone:'UTC'});
+const labelMonth = m => printDate(m+'-01',{year:'numeric',month:'long'});
+const pageSize = 12;
+let demo=true, report, view, start=0, mode='business', printReady=false;
+let fileVersion=0;
+
+function loadReport(next, isDemo) {
+  report=next;
+  demo=isDemo;
+  $('period').replaceChildren(new Option('All dates',''));
+  for (const m of new Set(report.records.map(r => r.date.slice(0,7)).reverse()))
+    $('period').add(new Option(labelMonth(m), m));
+  if (demo) $('period').value='2026-03';
+  $('mode').textContent=demo ? 'Fictional sample' : 'Local file';
+  $('mode').classList.toggle('live',!demo);
+  $('summary').textContent=demo ? 'Try the sample or open an Electrum, Sparrow or receipt log export.' :
+    'Review your incoming rows. Nothing is uploaded.';
+  $('reset').hidden=demo;
+  $('source').textContent=report.source;
+  $('included').textContent=format(report.records.length);
+  $('skipped').textContent=format(report.skipped);
+  $('zone').textContent=report.zone==='UTC' ? 'Time in UTC' : 'Time as exported';
+  $('after').hidden=true;
+  $('error').hidden=true;
+  $('brandName').value=demo ? 'Example Studio' : '';
+  $('reference').value='';
+  $('paid').checked=false;
+  $('use').value='personal';
+  $('owner').textContent='';
+  $('ref').textContent='';
+  update();
+}
+
+function draw() {
+  const graph=$('graph');
+  graph.replaceChildren();
+  const rows=view.rows;
+  $('begin').textContent=$('peak').textContent=$('end').textContent='';
+  if (!rows.length) {
+    graph.setAttribute('aria-label','No incoming rows');
+    return;
+  }
+  const month=$('period').value;
+  const day=n=>Date.parse(n.slice(0,10)+'T00:00:00Z')/86400000;
+  const first=day(month ? month+'-01' : rows[0].date);
+  const last=month ? Date.UTC(+month.slice(0,4),+month.slice(5),0)/86400000 : day(rows.at(-1).date);
+  const interval=Math.ceil((last-first+1)/36);
+  const bins=Array(Math.ceil((last-first+1)/interval)).fill(0n);
+  for(const row of rows) bins[Math.floor((day(row.date)-first)/interval)]+=row.sats;
+  const max=bins.reduce((a,b)=>a>b?a:b,0n);
+  const mark=n=>printDate(new Date(n*86400000).toISOString().slice(0,10),
+      {day:'numeric',month:'short',...(last-first>365 ? {year:'2-digit'} : {})});
+  bins.forEach((sats,i)=>{
+    const bar=document.createElement('span');
+    const from=first+i*interval;
+    bar.title=mark(from)+(interval>1 ? ' – '+mark(Math.min(last,from+interval-1)) : '')+' · '+format(sats)+' sats';
+    bar.style.height=Number(10000n*sats/max)/100+'%';
+    bar.className=sats===max?'high':sats?'':'blank';
+    graph.append(bar);
+  });
+  $('begin').textContent=mark(first);
+  $('end').textContent=first!==last?mark(last):'';
+  $('peak').textContent='Peak '+(interval===1?'day':interval+' days')+' · '+format(max)+' sats';
+  graph.setAttribute('aria-label','Incoming sats from '+mark(first)+' to '+mark(last)+'. '+$('peak').textContent);
+}
+
+function renderRows(all=false) {
+  const body=$('records');
+  const fragment=document.createDocumentFragment();
+  const rows=all ? view.rows : view.rows.slice(start,start+pageSize);
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    const date=tr.insertCell(), id=tr.insertCell();
+    date.append(printDate(r.date.slice(0,10),{day:'numeric',month:'short',year:'numeric'}),' ');
+    const time=document.createElement('time');
+    time.textContent=r.date.slice(11);
+    date.append(time);
+    const short=document.createElement('span'), whole=document.createElement('span');
+    short.className='short'; short.textContent=r.id.slice(0,8)+'…'+r.id.slice(-6); short.title=r.id;
+    whole.className='whole'; whole.textContent=r.id;
+    id.append(short,whole);
+    tr.insertCell().textContent=format(r.sats);
+    fragment.append(tr);
+  }
+  body.replaceChildren(fragment);
+  $('pageEnd').hidden=view.rows.length<=pageSize;
+  $('pageLabel').textContent=(start+1)+'–'+(start+rows.length)+' of '+view.rows.length;
+  $('prev').disabled=start===0;
+  $('next').disabled=start+pageSize>=view.rows.length;
+}
+
+function update() {
+  start=0;
+  const month=$('period').value;
+  view=select(report,month);
+  $('after').hidden=true;
+  $('total').textContent=format(view.total);
+  $('btc').textContent=bitcoin(view.total)+' BTC';
+  $('recordCount').textContent=format(view.rows.length)+' transaction'+(view.rows.length===1?'':'s');
+  const detail=(demo?'Sample · ':'')+(month?labelMonth(month):'All dates')+' · '+format(view.rows.length)+' rows';
+  $('exportDetail').textContent=detail;
+  $('printDetails').textContent=detail+(demo?'. Try either format for free with fictional data.':'');
+  $('empty').hidden=!!view.rows.length;
+  $('csv').disabled=$('print').disabled=!view.rows.length;
+  $('documentMeta').textContent=(demo?'FICTIONAL SAMPLE · ':'')+report.source+' · '+(month?labelMonth(month):'All dates');
+  draw();
+  renderRows();
+}
+$('period').onchange=update;
+$('prev').onclick=()=>{start-=pageSize;renderRows()};
+$('next').onclick=()=>{start+=pageSize;renderRows()};
+$('reset').onclick=()=>{fileVersion++;loadReport(parse(sampleCSV),true);$('import').focus()};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];
+  $('file').value='';
+  if (!file) return;
+  const current=++fileVersion;
+  $('csv').disabled=$('print').disabled=true;
+  $('after').hidden=true;
+  try {
+    if (file.size>limit) fail('Choose a history file up to 2 MiB.');
+    const input=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if (current===fileVersion) {
+      const next=parse(input);
+      const sample=input.trim().replaceAll('\r','')===sampleCSV.trim();
+      loadReport(next,sample);
+    }
+  } catch (error) {
+    if (current!==fileVersion) return;
+    // A failed replacement must not leave an unrelated person's export active.
+    loadReport(parse(sampleCSV),true);
+    $('error').hidden=false;
+    $('error').textContent='File was not loaded. '+(error instanceof TypeError?'Choose a UTF-8 text file.':error.message)+' Showing the fictional sample.';
+  }
+};
+
+$('csv').onclick=()=>{
+  if (!view.rows.length) return;
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([exportCSV(view.rows,report.zone)],{type:'text/csv;charset=utf-8'}));
+  a.download=(demo?'SAMPLE-':'')+'bitcoin-receipts-'+($('period').value||'all')+'.csv';
+  a.href=url;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  $('afterText').textContent=demo ? 'Sample download started. Open your own history to export real entries.' :
+    'CSV download started. If it saved you time, you can support this free export.';
+  $('after').hidden=false;
+  $('tip').hidden=demo;
+  $('after').scrollIntoView({block:'nearest'});
+};
+$('dismiss').onclick=()=>{$('after').hidden=true;$('csv').focus()};
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('how').onclick=()=>$('help').showModal();
+function setup() {
+  const branded=$('use').value==='business';
+  $('brand').hidden=!branded;
+  $('licenceCheck').hidden=demo;
+  $('confirmPrint').disabled=branded && (!$('brandName').value.trim() || (!demo && !$('paid').checked));
+}
+$('print').onclick=()=>{setup();$('setup').showModal()};
+for(const id of ['brandName','paid','use']) $(id).oninput=setup;
+$('confirmPrint').onclick=()=>{
+  if ($('confirmPrint').disabled) return;
+  const branded=$('use').value==='business';
+  $('owner').textContent=branded ? $('brandName').value.trim() : 'Personal statement';
+  $('ref').textContent=branded ? $('reference').value.trim() : '';
+  $('setup').close();
+  printReady=true;
+  window.print();
+};
+window.addEventListener('beforeprint',()=>{
+  if(!printReady) { $('owner').textContent='Personal statement'; $('ref').textContent=''; }
+  renderRows(true);
+});
+window.addEventListener('afterprint',()=>{
+  printReady=false;
+  $('owner').textContent='';
+  $('ref').textContent='';
+  renderRows();
+});
+
+const prices={
+  btc:{address:'bc1qgrl4xqvdu03hwacv02jtky4cp6yls0fq05mywx',business:'6,900 sats',tip:'1,600 sats',businessBTC:'0.00006900 BTC',tipBTC:'0.00001600 BTC'},
+  eth:{address:'0xb67072a78A7a59B9cD2d50605595d1Da4332b65F',business:'0.0023 ETH',tip:'0.00055 ETH'}
+};
+function paymentDetails() {
+  const option=prices[$('network').value];
+  $('due').textContent=option[mode];
+  $('equivalent').textContent=option[mode+'BTC']||'';
+  $('address').textContent=option.address;
+  $('copyStatus').textContent='';
+}
+function pay(kind) {
+  mode=kind;
+  const buying=mode==='business';
+  $('paymentTitle').textContent=buying?'Business licence':'Support free exports';
+  $('amountLabel').textContent=buying?'One-off price':'Optional suggestion';
+  $('purpose').textContent=buying ?
+    'Use the version 1.0 statement template for one business, including its own brand and PDF reports for clients. No subscription. CSV exports stay free.' :
+    'Your CSV is already available. Any amount is welcome and entirely optional. A tip does not buy a business licence.';
+  $('terms').textContent=buying ?
+    'Choose one network and pay the exact price once. Keep the transaction ID. After confirmation, select Business when printing and tick the licence box. No activation code or account. You can share the reports. The template itself cannot be redistributed.' :
+    'A tip supports development. It does not unlock features or come with a reward.';
+  $('network').value='btc';
+  paymentDetails();
+  $('payments').showModal();
+}
+$('network').onchange=paymentDetails;
+$('tip').onclick=()=>pay('tip');
+$('business').onclick=$('payLink').onclick=()=>pay('business');
+$('copy').onclick=async()=>{
+  const value=$('address').textContent;
+  try {
+    await navigator.clipboard.writeText(value);
+    if (value===$('address').textContent) $('copyStatus').textContent='Copied';
+  } catch {
+    window.getSelection().selectAllChildren($('address'));
+    $('copyStatus').textContent='Select and copy manually';
+  }
+};
+loadReport(parse(sampleCSV),true);

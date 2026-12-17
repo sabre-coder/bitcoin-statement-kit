@@ -1,0 +1,78 @@
+# Bitcoin Statement Kit
+
+Turn an Electrum or Sparrow wallet history CSV into a monthly list of incoming
+bitcoin. Download a clean CSV or save a printable statement with your business
+name and reference. One offline HTML file, no accounts, external libraries,
+wallet connection or tracking.
+
+**[Download the kit](https://github.com/sabre-coder/bitcoin-statement-kit/releases/download/v1.0.0/Bitcoin-Statement-Kit.html)**
+· [Preview a fictional statement](sample-statement.pdf)
+· [Verify the file](SHA256SUMS)
+
+![Fictional wallet with five incoming entries for March, a daily chart and CSV and print controls](preview.png)
+
+## Try it in under a minute
+
+1. Save `Bitcoin-Statement-Kit.html` and open it in a current desktop browser.
+   The example is synthetic. March totals 101,300 sats and April totals 29,900.
+2. Change the period. Use **Download CSV** or **Print or save PDF**. Try Business
+   on the fictional data to preview a branded report at no cost.
+3. Open your own history file when ready. Use only a transaction history
+   export. **Never open wallet files, private keys or recovery phrases here.**
+   Compare the totals with your source. Clear the file or close the tab when done.
+
+The CSV export is free for everyone, including at work. Personal PDF statements
+are free. You can support the free export with an optional tip after downloading.
+
+## Business PDF licence
+
+One payment of **6,900 sats** on Bitcoin mainnet or **0.0023 native ETH** on
+Ethereum mainnet covers version 1.0 for one business, including branded reports
+for its clients. [Read the licence and verify the receiving addresses](LICENSE.md).
+Use **View business licence** in the kit to copy the address. Pay once on one
+network and cover any network fee in addition to the price. Retain the confirmed
+transaction ID. Tick the licence box when printing business statements. No
+activation key, recurring fee or hosted account. Tips are separate.
+
+## Supported files
+
+| Source | Required format | Example |
+| --- | --- | --- |
+| [Sparrow](https://github.com/sparrowwallet/sparrow/blob/master/src/main/java/com/sparrowwallet/sparrow/io/WalletTransactions.java) | Transactions CSV with Date (UTC), Label, Value (BTC) or Value (sats) and Txid | [CSV](samples/sparrow.csv) |
+| [Electrum](https://github.com/spesmilo/electrum/blob/master/electrum/wallet.py) | On-chain BTC values in history CSV, with either oc_transaction_hash and amount_chain_bc or transaction_hash and value | [CSV](samples/electrum.csv) |
+| [Bitcoin Receipt Log](https://github.com/sabre-coder/bitcoin-receipt-log) | Original, marked block of receipts in RECEIPTS.md | [Markdown](samples/RECEIPTS.md) |
+| Custom | UTF-8 CSV headed `timestamp_utc,txid,sats`, with 64 hex characters per ID, whole sats and timestamps like `2026-01-01 12:33:00` | Use one unique transaction per row |
+
+Use up to 5,000 records and 2 MiB. Electrum dates keep the calendar time from
+the file. Use a decimal point for Electrum. Sparrow also supports eight-place
+decimal commas in quoted BTC fields. Digit grouping is unsupported in CSV
+amounts. The kit rejects repeated incoming IDs, malformed values and inconsistent
+receipt logs. Unsupported export versions may need the custom format.
+
+## What the numbers mean
+
+- Positive on-chain wallet rows count once, using the wallet’s reported net
+  amount. Outgoing, zero, unconfirmed and Lightning-only entries are excluded.
+  An Electrum group can represent multiple transactions. A log measures
+  incoming outputs to its monitored address. These totals can differ.
+- The monthly total can include change and transfers between your own accounts.
+  The kit does no chain lookups, conversion or payment verification. A file
+  can be edited. A statement cannot prove payment, profit or ownership.
+- The export removes labels and balances. Public transaction IDs can still
+  reveal private activity. Review the recipient and turn off browser headers
+  and footers when printing. Keep downloaded copies private.
+- Never post your wallet history or financial details in a public issue.
+  Reproduce problems with the fictional files above.
+
+## For developers
+
+Use the [MIT-licensed parser](src/receipts.mjs) independently. See
+[licence scope](LICENSE.md) for the separate statement template.
+The kit was built with AI assistance. It is independent of all three wallets
+and tools. Node.js 22 can run the tests and rebuild the single file offline.
+
+```sh
+node --test test/receipts.test.mjs
+node build.mjs
+shasum -a 256 -c SHA256SUMS
+```

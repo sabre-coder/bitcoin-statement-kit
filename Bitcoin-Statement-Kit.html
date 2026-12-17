@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Bitcoin Statement Kit · Offline receipts</title>
+<style>
+:root{--ink:#122e29;--quiet:#536861;--pine:#07554b;--edge:#d4dfd9;--mint:#daf4e2;--paper:#fff;--bg:#f3f5f1}
+*{box-sizing:border-box}
+[hidden],#printHeading{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;font-weight:620;font-size:14px;padding:11px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:7px;transition:background .15s}
+button:disabled{opacity:.46;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b5570b;outline-offset:3px}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(34px,4vw,48px);line-height:1.13;letter-spacing:-.045em;font-weight:680}
+h2{font-size:19px;line-height:1.25;letter-spacing:-.025em}
+p{color:var(--quiet)}
+svg{display:block;flex-shrink:0}
+.symbols,.sr{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75}
+.wrap{width:min(1110px,91%);margin-inline:auto}
+.top{background:white;border-bottom:1px solid var(--edge)}
+.top .wrap,.lead,.tablebar,.paperHead,.ends,footer,.info dl div,.dialogHead,.pageEnd,.thanks{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top .wrap{min-height:72px}
+.wordmark,.topright,.offline,.thanks>div{display:flex;align-items:center;gap:10px}
+.wordmark{font-size:19px;letter-spacing:-.035em;font-weight:700}
+.topright{gap:18px}
+.offline{gap:7px;color:var(--pine);font-size:13px;font-weight:550}
+.offline span{width:8px;height:8px;border-radius:50%;background:#2a8364}
+.lead{margin:38px 0 26px;align-items:end}
+.lead p{margin-top:9px;font-size:15px}
+.eyebrow,.key,th,.ends,.fileArea span,.tablebar span,.note,.pageEnd span,footer,.price,.info,.dialogHead+p{font-size:13px}
+.eyebrow,.key,th{text-transform:uppercase;font-size:11px;letter-spacing:.095em;font-weight:680;color:var(--quiet)}
+.eyebrow{display:inline-block;color:#744215;background:#fae6ca;padding:4px 9px;border-radius:4px;margin-bottom:11px}
+.eyebrow.live{background:var(--mint);color:var(--pine)}
+.fileArea{display:grid;gap:6px;min-width:206px;text-align:center}
+.fileArea span,.tablebar span,.ends,.pageEnd,footer{color:var(--quiet)}
+.solid{background:var(--pine);color:#fff}
+.solid:hover:enabled{background:#073f38}
+.plain,.subtle{background:#fff;border:1px solid #b6cac2;color:var(--pine)}
+.subtle{padding:7px 12px;border-color:var(--edge)}
+.text{padding:0;min-height:26px;text-decoration:underline;text-underline-offset:3px;color:var(--pine);font-size:13px}
+.quiet{padding:9px}
+.plain:hover:enabled,.subtle:hover,.quiet:hover,.text:hover{background:#ebf4eb}
+.wide{width:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,31%);align-items:start;gap:22px}
+.paper,.exportbox,dialog{background:var(--paper);border:1px solid var(--edge);border-radius:13px;padding:28px 30px;box-shadow:0 2px 5px #183d2806}
+.amount,#btc,td,dd,.ends,#zone,#due{font-variant-numeric:tabular-nums}
+.amount{font-size:clamp(27px,3.1vw,40px);letter-spacing:-.035em;line-height:1.24;overflow-wrap:anywhere;font-weight:650;margin:3px 0}
+.amount span+span{font-size:20px;font-weight:500;color:var(--quiet)}
+#btc{font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--quiet);overflow-wrap:anywhere}
+.paperHead{align-items:start}
+label{display:grid;gap:6px;color:var(--quiet);font-size:13px;font-weight:600}
+select,input[type=text]{border:1px solid #aec1b9;background:#fff;border-radius:6px;padding:9px;color:var(--ink);min-height:42px;font-size:14px}
+.graph{height:86px;margin:24px 0 6px;display:flex;align-items:end;gap:clamp(1px,.36vw,6px);background:repeating-linear-gradient(to top,var(--edge) 0px,var(--edge) 1px,transparent 1px,transparent 50%)}
+.graph span{flex:1;min-width:0;background:#24806e;border-radius:3px 3px 0 0;min-height:3px}
+.graph span.blank{background:#cddcd6}
+.graph .high{background:#d4763e}
+.ends{font-size:12px;text-align:center}
+#peak{color:#804525}
+.tablebar{margin:30px 0 14px}
+table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed}
+th{background:#f2f6f2}
+th,td{border-bottom:1px solid var(--edge);padding:12px 9px;vertical-align:middle;overflow-wrap:anywhere}
+th:first-child{width:36%}
+th:last-child{width:26%}
+th:last-child,td:last-child{text-align:right}
+td:last-child{font-weight:610}
+td:nth-child(2){font:12px ui-monospace,Menlo,monospace;color:#3d5850}
+td time{display:inline-block;font-size:12px;color:var(--quiet);margin-left:7px}
+td .whole{display:none}
+.note,#empty,.pageEnd{margin-top:16px}
+.pageEnd button{padding:6px 9px}
+.exportbox{padding:25px}
+.exportbox .wide{margin-bottom:10px}
+#exportDetail{margin:7px 0 21px;font-size:14px}
+.price{margin:7px 0 3px}
+.info{padding:26px 16px}
+.info h2{font-size:16px}
+.info dl{margin:12px 0 15px}
+.info dl div{border-bottom:1px solid var(--edge);padding:8px 0}
+.info dt{color:var(--quiet)}
+.info dd{font-weight:600}
+.info button{margin-top:13px}
+footer{padding:23px 2px 36px}
+dialog{max-width:min(94%,485px);max-height:90dvh;color:inherit;padding:22px 25px}
+dialog::backdrop{background:#08261fc2}
+dialog p,dialog ul,dialog label{margin:13px 0;font-size:14px}
+dialog ul{padding-left:22px}
+dialog li+li{margin-top:7px}
+dialog h2{font-size:22px}
+dialog code{overflow-wrap:anywhere}
+.check{display:flex;align-items:center;cursor:pointer}
+.check input{accent-color:var(--pine);width:18px;height:18px}
+.payment{background:var(--bg);border:1px solid var(--edge);padding:17px;border-radius:8px}
+#due{font-size:25px}
+.payment code{display:block;margin:12px 0;font-size:14px;user-select:all}
+#copyStatus{margin-left:10px}
+.alert,.thanks{padding:13px 18px;border-radius:9px;margin:0 0 18px}
+.alert{color:#912b19;background:#fbe9d9}
+.thanks{background:var(--mint)}
+.thanks p{color:var(--ink)}
+.thanks .plain{white-space:nowrap;padding:7px 12px}
+@media(max-width:990px){td time{display:block;margin:0}.paper{padding:23px}.grid{gap:14px}}
+@media(max-width:790px){
+.grid{grid-template-columns:minmax(0,1fr)}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lead{align-items:start;flex-direction:column;gap:19px;margin-top:28px}
+.fileArea{width:100%}
+.topright .offline{display:none}
+.lead p{max-width:50ch}
+}
+@media(max-width:520px){
+.wrap{width:calc(100% - 28px)}
+.top .wrap{min-height:62px;gap:4px}
+.wordmark{font-size:16px;gap:5px}
+.wordmark svg{width:26px;height:26px}
+.top .subtle{font-size:12px;padding:6px}
+.paper,.exportbox{padding:18px 14px}
+.paperHead{gap:8px;flex-wrap:wrap}
+#period{font-size:13px;max-width:145px}
+.amount{font-size:26px}
+.amount span+span{font-size:15px}
+#btc{font-size:12px}
+.graph{height:62px}
+.ends{font-size:11px;gap:2px}
+aside{display:block}
+.tablebar h2{font-size:16px}
+th,td{padding:10px 3px}
+th{font-size:10px;letter-spacing:.02em}
+td{font-size:13px}
+td:nth-child(2){font-size:11px}
+td time{font-size:11px}
+footer,.thanks{font-size:12px;flex-wrap:wrap}
+dialog{padding:18px}
+}
+@page{margin:15mm}
+@media print{
+.screen,dialog,.symbols,td .short,#printHeading[hidden]{display:none!important}
+#printHeading,td .whole{display:block!important}
+body,.paper{background:white;color:#111;margin:0}
+.wrap,.grid,.paper{display:block;width:100%;padding:0;border:0;box-shadow:none}
+#owner{display:block;font-size:13pt;overflow-wrap:anywhere}
+#ref{overflow-wrap:anywhere}
+#printHeading{border-top:3px solid #174d45;padding-top:14px;margin-bottom:16px}
+#printHeading h1{margin-top:12px;font-size:25pt}
+#documentMeta,.note{font-size:9pt}
+.amount{font-size:22pt}
+.tablebar{margin:15px 0 8px;border-top:1px solid #888;padding-top:12px}
+tr{break-inside:avoid}
+td,th{padding:7px 4px;font-size:9pt}
+td time{font-size:8pt;display:block;margin:0}
+td:nth-child(2){font-size:7.8pt;color:#111;word-break:break-all}
+th:first-child{width:18%}
+th:last-child{width:17%}
+}
+
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="sheet" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h4"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header class="top screen">
+ <div class="wrap">
+ <div class="wordmark"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><path fill="#07554b" d="M2 2h32v32H2z"/><path d="M10 12h17M8 18h14m-11 6h15" fill="none" stroke="#b8f3cc" stroke-width="3"/><circle cx="26" cy="18" r="1.6" fill="#ffbb7c"/></svg>Bitcoin Statement Kit</div>
+ <div class="topright"><span class="offline"><span></span>Offline</span><button id="how" class="subtle">How it works</button></div>
+ </div>
+</header>
+<main class="wrap">
+ <section class="lead screen" aria-labelledby="title">
+  <div><span class="eyebrow" id="mode">Fictional sample</span>
+    <h1 id="title">Incoming bitcoin</h1>
+    <p id="summary">Explore a fictional wallet or open your own history.</p>
+  </div>
+  <div class="fileArea">
+   <button class="solid" id="import"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg>Open history file</button>
+   <input type="file" accept=".csv,.md,text/csv,text/markdown" id="file" hidden>
+   <span>CSV or RECEIPTS.md · 2 MiB max</span>
+  </div>
+ </section>
+ <div id="error" class="alert screen" role="alert" hidden></div>
+ <section id="after" class="thanks screen" aria-label="Export status" hidden>
+   <p id="afterText" role="status"></p>
+   <div><button id="tip" class="plain">Leave a tip</button><button id="dismiss" class="quiet" aria-label="Dismiss download notice"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button></div>
+ </section>
+ <div class="grid">
+  <article class="paper" aria-label="Selected statement">
+   <div id="printHeading"><strong id="owner"></strong><div id="ref"></div><h1>Bitcoin receipts</h1><div id="documentMeta"></div></div>
+   <div class="paperHead">
+    <div><p class="key">Total received</p>
+    <div class="amount"><span id="total"></span> <span>sats</span></div>
+    <div id="btc"></div></div>
+    <label class="screen">Period<select id="period"></select></label>
+   </div>
+   <div class="graph screen" id="graph" role="img" aria-label="Receipts by day"></div>
+   <div class="ends screen"><span id="begin"></span><span id="peak"></span><span id="end"></span></div>
+   <div class="tablebar"><h2 id="recordCount">Transactions</h2><span id="zone"></span></div>
+   <table>
+     <caption class="sr">Incoming bitcoin transactions by date and time</caption>
+     <thead><tr><th scope="col">Date &amp; time</th><th scope="col">Transaction ID</th><th scope="col">Sats</th></tr></thead>
+     <tbody id="records"></tbody>
+   </table>
+   <p id="empty" hidden>No incoming payments in this export. Check the source file and the excluded row count.</p>
+   <div class="pageEnd screen" hidden id="pageEnd">
+    <span id="pageLabel"></span><div><button class="plain" id="prev">Previous</button> <button class="plain" id="next">Next</button></div>
+   </div>
+   <p class="note" id="disclaimer">Based on the selected file. Entries may include self-transfers. This summary cannot establish payment, settlement or income.</p>
+  </article>
+  <aside class="screen">
+   <section class="exportbox" aria-labelledby="exportTitle">
+    <h2 id="exportTitle">Export statement</h2>
+    <p id="exportDetail"></p>
+    <button class="solid wide" id="csv"><svg class="icon" aria-hidden="true"><use href="#save"/></svg>Download CSV</button>
+    <button class="plain wide" id="print"><svg class="icon" aria-hidden="true"><use href="#sheet"/></svg>Print or save PDF</button>
+    <p class="price">CSV is free for everyone. Personal PDFs are free. A business licence covers branded work statements.</p>
+    <button class="text" id="business">View business licence</button>
+   </section>
+   <section class="info">
+    <h2>About this file</h2>
+    <dl><div><dt>Source</dt><dd id="source"></dd></div>
+      <div><dt>Incoming</dt><dd id="included"></dd></div>
+      <div><dt>Excluded</dt><dd id="skipped"></dd></div></dl>
+    <p>Wallet imports skip outgoing, zero, unconfirmed and Lightning-only rows. Labels and balances stay out of exports.</p>
+    <button id="reset" class="text" hidden>Clear file &amp; return to sample</button>
+   </section>
+  </aside>
+ </div>
+ <footer class="screen"><span>Bitcoin Statement Kit &nbsp; 1.0</span><span>Files stay on this device.</span></footer>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dialogHead"><h2 id="helpTitle">Open a history file</h2><button class="quiet close" aria-label="Close help"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button></div>
+  <p>Choose a UTF-8 file with up to 5,000 rows. Use your transaction history only. Never select a wallet, key or recovery phrase.</p>
+  <ul><li><strong>Electrum</strong> · Wallet → History → Export. Choose CSV and use a decimal point. Dates keep the time in the file.</li>
+  <li><strong>Sparrow</strong> · Use the Transactions screen’s CSV export with Date (UTC) and Value (BTC) or Value (sats).</li>
+  <li><strong>Bitcoin Receipt Log</strong> · Open RECEIPTS.md with its original markers.</li>
+  <li><strong>Custom CSV</strong> · Use the header <code>timestamp_utc,txid,sats</code> with dates like <code>2026-03-09 08:30:00</code>, full 64-digit hex IDs and positive integer satoshi amounts.</li></ul>
+  <p>The kit reads the file locally. It makes no network requests and never checks chain data. Review the original before sharing. A transaction ID can reveal private financial activity.</p>
+  <p>Choose a month to filter. CSV and printed copies include all selected rows, including those on other pages. Turn off browser headers and footers to keep local file paths out of PDFs.</p>
+  <button class="plain close">Got it</button>
+</dialog>
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="dialogHead"><h2 id="setupTitle">Print statement</h2><button class="quiet close" aria-label="Close print options"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button></div>
+  <p id="printDetails"></p>
+  <label>Use<select id="use"><option value="personal">Personal · free</option><option value="business">Business · branded PDF</option></select></label>
+  <div id="brand" hidden>
+    <label>Business name<input id="brandName" type="text" autocomplete="off" maxlength="60" placeholder="Example Studio"></label>
+    <label>Reference (optional)<input id="reference" type="text" autocomplete="off" maxlength="60" placeholder="March reconciliation"></label>
+    <div id="licenceCheck">
+     <p>One payment covers this version for one business. <button class="text" id="payLink">See price and payment details</button></p>
+     <label class="check"><input type="checkbox" id="paid">I have a licence for this business.</label>
+    </div>
+  </div>
+  <p>Choose “Save as PDF” in the print dialog. Turn off browser headers and footers to hide the file path.</p>
+  <button class="solid wide" id="confirmPrint">Open print dialog</button>
+</dialog>
+<dialog id="payments" aria-labelledby="paymentTitle">
+  <div class="dialogHead"><h2 id="paymentTitle">Business licence</h2><button class="quiet close" aria-label="Close payment options"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button></div>
+  <p id="purpose"></p>
+  <label>Network<select id="network"><option value="btc">Bitcoin mainnet · on-chain</option><option value="eth">Ethereum mainnet · native ETH</option></select></label>
+  <div class="payment">
+    <div class="key" id="amountLabel"></div><strong id="due"></strong>
+    <div id="equivalent"></div><code id="address"></code>
+    <button class="plain" id="copy">Copy address</button><span id="copyStatus" role="status"></span>
+  </div>
+  <p id="terms"></p>
+  <p>This file cannot send money or check payment. Verify the address, asset and network independently. Account for any wallet or network fee on top.</p>
+  <button class="subtle close">Return to statement</button>
+</dialog>
+<noscript>Open this file in a browser with JavaScript enabled.</noscript>
+<script>
+/*
+# Bitcoin Statement Kit 1.0
+
+Copyright 2026 sabre-coder. The import, selection and CSV library in `src/receipts.mjs`,
+the synthetic files in `samples/`, and the tests in `test/` are available
+under the [MIT licence](LICENSE-MIT). Those rights also apply to the library
+when embedded in the HTML build.
+
+## Free use
+
+Anyone may download, inspect, build and run the kit locally and export CSV
+files, including for business. Personal, noncommercial users may print and save
+statements at no charge. Everyone can evaluate all formats with fictional data.
+
+## Work statements
+
+One payment of **6,900 satoshis** on Bitcoin mainnet or **0.0023 native ETH**
+on Ethereum mainnet covers one business using the version 1.0 layout to
+produce statements, including branded client reports. The business and its staff
+can keep using that version for that business. No recurring fee or online
+activation. Choose one network, cover any fees in addition to the price, and
+retain the confirmed transaction ID as the licence record.
+
+Bitcoin mainnet
+```text
+bc1qgrl4xqvdu03hwacv02jtky4cp6yls0fq05mywx
+```
+
+Ethereum mainnet
+```text
+0xb67072a78A7a59B9cD2d50605595d1Da4332b65F
+```
+
+All permitted users may share their generated reports. No permission is given
+to redistribute, resell or host the statement template or packaged application
+except as needed for GitHub's normal repository features. This does not limit
+the MIT rights above or rights provided by applicable law. Voluntary tips
+are separate from licence payments.
+
+The tool compiles user-supplied data. It cannot verify settlement or certify
+a payment, payer, income or ownership. Review every export before relying on it.
+
+MIT License
+
+Copyright (c) 2026 sabre-coder
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 sabre-coder
+// This module never performs I/O. All amounts are integers until display.
+const limit = 2 * 1024 * 1024;
+const maxSats = 2100000000000000n;
+const txPattern = /^[a-f0-9]{64}$/i;
+const fail = message => { throw new Error(message); };
+
+function bitcoin(n) {
+  const digits = BigInt(n).toString().padStart(9, '0');
+  return digits.slice(0, -8) + '.' + digits.slice(-8);
+}
+
+function amount(raw, unit) {
+  const value = raw.trim();
+  const parts = /^([+-]?)(\d{1,16})(?:\.(\d{0,8}))?$/.exec(value);
+  if (!parts || (unit === 'sats' && parts[3] !== undefined))
+    fail('Check the ' + unit + ' amount. Use a decimal point for BTC and no digit grouping.');
+  const digits = unit === 'sats' ? parts[2] : parts[2] + (parts[3] || '').padEnd(8, '0');
+  const sats = BigInt(digits);
+  if (sats > maxSats) fail('Amount is outside the Bitcoin range.');
+  return parts[1] === '-' ? -sats : sats;
+}
+
+function timestamp(raw) {
+  const date = raw.trim().replace('T',' ');
+  if (!/^20\d\d-\d\d-\d\d \d\d:\d\d:\d\d$/.test(date)) fail('Expected a date and time in YYYY-MM-DD HH:MM:SS format.');
+  const iso = date.replace(' ','T') + 'Z';
+  const d = new Date(iso);
+  if (!Number.isFinite(d.valueOf()) || d.toISOString().slice(0,19) !== iso.slice(0,19))
+    fail('Invalid calendar date or time.');
+  return date;
+}
+
+// Quoted CSV fields can contain a comma, CR/LF or doubled quotes. Refuse
+// malformed input so dangerous or ambiguous data never becomes an export.
+function csv(input) {
+  const table = [];
+  let row = [], field = '', quoted = false, sealed = false;
+  function endColumn() {
+    row.push(field);
+    if (row.length > 50) fail('Unexpected columns in the CSV.');
+    field = '';
+    sealed = false;
+  }
+  for (let i=0; i<=input.length; i++) {
+    const c = i === input.length ? '\n' : input[i];
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (input[i+1] === '"') { field += '"'; i++; }
+      else { quoted=false; sealed=true; }
+    } else if (c === ',') endColumn();
+    else if (c === '\n' || c === '\r') {
+      endColumn();
+      if (row.length > 1 || row[0].trim()) table.push(row);
+      if (table.length > 5100) fail('Split the file into smaller reports.');
+      row=[];
+      if (c === '\r' && input[i+1] === '\n') i++;
+    } else if (sealed) fail('Unexpected text after a quoted field.');
+    else if (c === '"') {
+      if (field) fail('Unexpected quote in the CSV.');
+      quoted = true;
+    } else field += c;
+    if (field.length > 16384) fail('One CSV field is too long.');
+  }
+  if (quoted) fail('Unclosed quote in the CSV.');
+  return table;
+}
+
+function markdown(input) {
+  const start = '<!-- received-funds:start -->', end = '<!-- received-funds:end -->';
+  if (input.split(start).length !== 2 || input.split(end).length !== 2 ||
+      input.indexOf(end) < input.indexOf(start)) fail('A complete RECEIPTS.md log with both markers is required.');
+  const body = input.split(start)[1].split(end)[0];
+  const lines = body.split(/\r?\n/).filter(line => line.trim());
+  const records = lines.map((line, index) => {
+    const match = /^- (.{19}) UTC \(block time\): \*\*([\d,]+) sats \((\d+\.\d{8}) BTC\)\*\*; \[transaction\]\(https:\/\/mempool\.space\/tx\/([a-f0-9]{64})\)\. <!-- bitcoin-receipt:([a-f0-9]{64}) -->$/.exec(line);
+    if (!match || match[4] !== match[5]) fail('Check receipt ' + (index+1) + ' in the original log.');
+    const sats = amount(match[2].replaceAll(',',''), 'sats');
+    if (sats <= 0n || bitcoin(sats) !== match[3] || match[2] !== sats.toLocaleString('en-US'))
+      fail('The sats and BTC fields in the log must agree.');
+    return {date:match[1], id:match[4], sats};
+  });
+  return {source:'Bitcoin Receipt Log', zone:'UTC', records, skipped:0};
+}
+
+function wallet(input) {
+  const [fields,...rows] = csv(input);
+  if (!fields) fail('Choose a transaction history export.');
+  const h = fields.map(x => x.trim().toLowerCase());
+  if (new Set(h).size !== h.length) fail('Duplicate column name.');
+  const has = (...names) => names.every(name => h.includes(name));
+  let source, zone, date, id, value, unit, confirmations, lightning;
+  if (has('date (utc)','txid','label') && h.filter(x=>/^value \((btc|sats?)\)$/.test(x)).length === 1) {
+    source='Sparrow'; zone='UTC'; date='date (utc)'; id='txid';
+    value=h.find(x=>/^value \((btc|sats?)\)$/.test(x));
+    unit=value === 'value (btc)' ? 'BTC' : 'sats';
+  } else if (has('confirmations','timestamp','label') &&
+             (has('oc_transaction_hash','amount_chain_bc','ln_payment_hash') || has('transaction_hash','value'))) {
+    const modern = has('oc_transaction_hash','amount_chain_bc','ln_payment_hash');
+    source='Electrum'; zone='as exported'; date='timestamp'; unit='BTC';
+    id=modern ? 'oc_transaction_hash' : 'transaction_hash';
+    value=modern ? 'amount_chain_bc' : 'value';
+    confirmations='confirmations'; lightning=modern ? 'ln_payment_hash' : null;
+  } else if (/^timestamp_(utc|as_exported),txid,sats(,btc)?$/.test(h.join(','))) {
+    source='Standard CSV'; date=h[0]; zone=date === 'timestamp_utc' ? 'UTC' : 'as exported'; id='txid'; value='sats'; unit='sats';
+  } else fail('Choose a supported transaction history CSV or RECEIPTS.md. Keep wallet and key files private.');
+  const records = [];
+  let skipped = 0, footnotes = false;
+  for (const [index,row] of rows.entries()) {
+    if (source === 'Sparrow' && row[0].startsWith('#') && !row.slice(1).some(x => txPattern.test(x))) {
+      footnotes=true;
+      continue;
+    }
+    if (footnotes || row.length !== h.length) fail('Check CSV record ' + (index+2) + ' for an unexpected row or missing fields.');
+    const get = key => row[h.indexOf(key)].trim();
+    if (lightning && !get(id) && txPattern.test(get(lightning))) { skipped++; continue; }
+    if (!txPattern.test(get(id))) fail('Check the transaction ID in CSV record ' + (index+2) + '.');
+    if (confirmations) {
+      const status = get(confirmations);
+      if (!/^-?\d+$/.test(status)) fail('Expected a confirmation count in the Electrum export.');
+      if (Number(status) <= 0) { skipped++; continue; }
+    }
+    if (source === 'Sparrow' && get(date).toLowerCase() === 'unconfirmed') { skipped++; continue; }
+    let raw = get(value);
+    // Sparrow emits exactly eight decimals for BTC, including comma locales.
+    if (source === 'Sparrow' && unit === 'BTC' && /^[+-]?\d+,\d{8}$/.test(raw))
+      raw = raw.replace(',', '.');
+    const sats = amount(raw,unit);
+    if (source === 'Standard CSV' && has('btc') && amount(get('btc'),'BTC') !== sats)
+      fail('The sats and BTC columns must agree.');
+    if (sats <= 0n) { skipped++; continue; }
+    records.push({id:get(id),date:get(date),sats});
+  }
+  return {source,zone,records,skipped};
+}
+
+function parse(text) {
+  if (typeof text !== 'string' || !text.trim()) fail('The file is empty.');
+  if (text.length > limit || text.includes('\0')) fail('Choose a UTF-8 text file up to 2 MiB.');
+  const input = text.replace(/^\uFEFF/,'');
+  const report = input.includes('<!-- received-funds:start -->') ? markdown(input) : wallet(input);
+  if (report.records.length + report.skipped > 5000) fail('Use at most 5,000 records at a time.');
+  const seen = new Set();
+  for (const entry of report.records) {
+    entry.id = entry.id.toLowerCase();
+    if (seen.has(entry.id)) fail('Repeated incoming transaction. Check for duplicate rows before exporting.');
+    seen.add(entry.id);
+    entry.date = timestamp(entry.date);
+  }
+  report.records.sort((a,b)=>a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  return report;
+}
+
+function select(report, month='') {
+  const rows = report.records.filter(r => !month || r.date.slice(0,7) === month);
+  return {rows, total:rows.reduce((sum,row)=>sum+row.sats,0n)};
+}
+
+function exportCSV(rows, zone) {
+  const title = zone === 'UTC' ? 'timestamp_utc' : 'timestamp_as_exported';
+  const data = rows.map(r => {
+    if (!txPattern.test(r.id) || typeof r.sats !== 'bigint' || r.sats <= 0n) fail('Invalid receipt.');
+    return [timestamp(r.date), r.id, r.sats.toString(), bitcoin(r.sats)].join(',');
+  });
+  return [title + ',txid,sats,btc', ...data, ''].join('\r\n');
+}
+
+'use strict';
+const $ = id => document.getElementById(id);
+const sampleCSV = "Date (UTC),Label,Value (sats),Balance (sats),Fee (sats),Txid\n2026-03-02 08:18:22,\"Print, A1\",8200,8200,,1111111111111111111111111111111111111111111111111111111111111111\n2026-03-09 12:46:07,Second order,21500,29700,,2222222222222222222222222222222222222222222222222222222222222222\n2026-03-13 23:40:44,Outgoing,-3400,26300,200,3333333333333333333333333333333333333333333333333333333333333333\n2026-03-14 20:17:11,Poster,12400,38700,,4444444444444444444444444444444444444444444444444444444444444444\n2026-03-25 11:03:09,Workshop,56000,94700,,5555555555555555555555555555555555555555555555555555555555555555\n2026-03-27 19:32:18,Card,3200,97900,,6666666666666666666666666666666666666666666666666666666666666666\n2026-04-03 16:29:35,First order,12800,110700,,7777777777777777777777777777777777777777777777777777777777777777\n2026-04-05 02:16:45,\"Print, A2\",17100,127800,,8888888888888888888888888888888888888888888888888888888888888888\nUnconfirmed,Pending,7800,135600,,9999999999999999999999999999999999999999999999999999999999999999\n";
+const format = value => value.toLocaleString('en-US');
+const printDate = (date, opts) => new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{...opts,timeZone:'UTC'});
+const labelMonth = m => printDate(m+'-01',{year:'numeric',month:'long'});
+const pageSize = 12;
+let demo=true, report, view, start=0, mode='business', printReady=false;
+let fileVersion=0;
+
+function loadReport(next, isDemo) {
+  report=next;
+  demo=isDemo;
+  $('period').replaceChildren(new Option('All dates',''));
+  for (const m of new Set(report.records.map(r => r.date.slice(0,7)).reverse()))
+    $('period').add(new Option(labelMonth(m), m));
+  if (demo) $('period').value='2026-03';
+  $('mode').textContent=demo ? 'Fictional sample' : 'Local file';
+  $('mode').classList.toggle('live',!demo);
+  $('summary').textContent=demo ? 'Try the sample or open an Electrum, Sparrow or receipt log export.' :
+    'Review your incoming rows. Nothing is uploaded.';
+  $('reset').hidden=demo;
+  $('source').textContent=report.source;
+  $('included').textContent=format(report.records.length);
+  $('skipped').textContent=format(report.skipped);
+  $('zone').textContent=report.zone==='UTC' ? 'Time in UTC' : 'Time as exported';
+  $('after').hidden=true;
+  $('error').hidden=true;
+  $('brandName').value=demo ? 'Example Studio' : '';
+  $('reference').value='';
+  $('paid').checked=false;
+  $('use').value='personal';
+  $('owner').textContent='';
+  $('ref').textContent='';
+  update();
+}
+
+function draw() {
+  const graph=$('graph');
+  graph.replaceChildren();
+  const rows=view.rows;
+  $('begin').textContent=$('peak').textContent=$('end').textContent='';
+  if (!rows.length) {
+    graph.setAttribute('aria-label','No incoming rows');
+    return;
+  }
+  const month=$('period').value;
+  const day=n=>Date.parse(n.slice(0,10)+'T00:00:00Z')/86400000;
+  const first=day(month ? month+'-01' : rows[0].date);
+  const last=month ? Date.UTC(+month.slice(0,4),+month.slice(5),0)/86400000 : day(rows.at(-1).date);
+  const interval=Math.ceil((last-first+1)/36);
+  const bins=Array(Math.ceil((last-first+1)/interval)).fill(0n);
+  for(const row of rows) bins[Math.floor((day(row.date)-first)/interval)]+=row.sats;
+  const max=bins.reduce((a,b)=>a>b?a:b,0n);
+  const mark=n=>printDate(new Date(n*86400000).toISOString().slice(0,10),
+      {day:'numeric',month:'short',...(last-first>365 ? {year:'2-digit'} : {})});
+  bins.forEach((sats,i)=>{
+    const bar=document.createElement('span');
+    const from=first+i*interval;
+    bar.title=mark(from)+(interval>1 ? ' – '+mark(Math.min(last,from+interval-1)) : '')+' · '+format(sats)+' sats';
+    bar.style.height=Number(10000n*sats/max)/100+'%';
+    bar.className=sats===max?'high':sats?'':'blank';
+    graph.append(bar);
+  });
+  $('begin').textContent=mark(first);
+  $('end').textContent=first!==last?mark(last):'';
+  $('peak').textContent='Peak '+(interval===1?'day':interval+' days')+' · '+format(max)+' sats';
+  graph.setAttribute('aria-label','Incoming sats from '+mark(first)+' to '+mark(last)+'. '+$('peak').textContent);
+}
+
+function renderRows(all=false) {
+  const body=$('records');
+  const fragment=document.createDocumentFragment();
+  const rows=all ? view.rows : view.rows.slice(start,start+pageSize);
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    const date=tr.insertCell(), id=tr.insertCell();
+    date.append(printDate(r.date.slice(0,10),{day:'numeric',month:'short',year:'numeric'}),' ');
+    const time=document.createElement('time');
+    time.textContent=r.date.slice(11);
+    date.append(time);
+    const short=document.createElement('span'), whole=document.createElement('span');
+    short.className='short'; short.textContent=r.id.slice(0,8)+'…'+r.id.slice(-6); short.title=r.id;
+    whole.className='whole'; whole.textContent=r.id;
+    id.append(short,whole);
+    tr.insertCell().textContent=format(r.sats);
+    fragment.append(tr);
+  }
+  body.replaceChildren(fragment);
+  $('pageEnd').hidden=view.rows.length<=pageSize;
+  $('pageLabel').textContent=(start+1)+'–'+(start+rows.length)+' of '+view.rows.length;
+  $('prev').disabled=start===0;
+  $('next').disabled=start+pageSize>=view.rows.length;
+}
+
+function update() {
+  start=0;
+  const month=$('period').value;
+  view=select(report,month);
+  $('after').hidden=true;
+  $('total').textContent=format(view.total);
+  $('btc').textContent=bitcoin(view.total)+' BTC';
+  $('recordCount').textContent=format(view.rows.length)+' transaction'+(view.rows.length===1?'':'s');
+  const detail=(demo?'Sample · ':'')+(month?labelMonth(month):'All dates')+' · '+format(view.rows.length)+' rows';
+  $('exportDetail').textContent=detail;
+  $('printDetails').textContent=detail+(demo?'. Try either format for free with fictional data.':'');
+  $('empty').hidden=!!view.rows.length;
+  $('csv').disabled=$('print').disabled=!view.rows.length;
+  $('documentMeta').textContent=(demo?'FICTIONAL SAMPLE · ':'')+report.source+' · '+(month?labelMonth(month):'All dates');
+  draw();
+  renderRows();
+}
+$('period').onchange=update;
+$('prev').onclick=()=>{start-=pageSize;renderRows()};
+$('next').onclick=()=>{start+=pageSize;renderRows()};
+$('reset').onclick=()=>{fileVersion++;loadReport(parse(sampleCSV),true);$('import').focus()};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];
+  $('file').value='';
+  if (!file) return;
+  const current=++fileVersion;
+  $('csv').disabled=$('print').disabled=true;
+  $('after').hidden=true;
+  try {
+    if (file.size>limit) fail('Choose a history file up to 2 MiB.');
+    const input=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if (current===fileVersion) {
+      const next=parse(input);
+      const sample=input.trim().replaceAll('\r','')===sampleCSV.trim();
+      loadReport(next,sample);
+    }
+  } catch (error) {
+    if (current!==fileVersion) return;
+    // A failed replacement must not leave an unrelated person's export active.
+    loadReport(parse(sampleCSV),true);
+    $('error').hidden=false;
+    $('error').textContent='File was not loaded. '+(error instanceof TypeError?'Choose a UTF-8 text file.':error.message)+' Showing the fictional sample.';
+  }
+};
+
+$('csv').onclick=()=>{
+  if (!view.rows.length) return;
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([exportCSV(view.rows,report.zone)],{type:'text/csv;charset=utf-8'}));
+  a.download=(demo?'SAMPLE-':'')+'bitcoin-receipts-'+($('period').value||'all')+'.csv';
+  a.href=url;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  $('afterText').textContent=demo ? 'Sample download started. Open your own history to export real entries.' :
+    'CSV download started. If it saved you time, you can support this free export.';
+  $('after').hidden=false;
+  $('tip').hidden=demo;
+  $('after').scrollIntoView({block:'nearest'});
+};
+$('dismiss').onclick=()=>{$('after').hidden=true;$('csv').focus()};
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('how').onclick=()=>$('help').showModal();
+function setup() {
+  const branded=$('use').value==='business';
+  $('brand').hidden=!branded;
+  $('licenceCheck').hidden=demo;
+  $('confirmPrint').disabled=branded && (!$('brandName').value.trim() || (!demo && !$('paid').checked));
+}
+$('print').onclick=()=>{setup();$('setup').showModal()};
+for(const id of ['brandName','paid','use']) $(id).oninput=setup;
+$('confirmPrint').onclick=()=>{
+  if ($('confirmPrint').disabled) return;
+  const branded=$('use').value==='business';
+  $('owner').textContent=branded ? $('brandName').value.trim() : 'Personal statement';
+  $('ref').textContent=branded ? $('reference').value.trim() : '';
+  $('setup').close();
+  printReady=true;
+  window.print();
+};
+window.addEventListener('beforeprint',()=>{
+  if(!printReady) { $('owner').textContent='Personal statement'; $('ref').textContent=''; }
+  renderRows(true);
+});
+window.addEventListener('afterprint',()=>{
+  printReady=false;
+  $('owner').textContent='';
+  $('ref').textContent='';
+  renderRows();
+});
+
+const prices={
+  btc:{address:'bc1qgrl4xqvdu03hwacv02jtky4cp6yls0fq05mywx',business:'6,900 sats',tip:'1,600 sats',businessBTC:'0.00006900 BTC',tipBTC:'0.00001600 BTC'},
+  eth:{address:'0xb67072a78A7a59B9cD2d50605595d1Da4332b65F',business:'0.0023 ETH',tip:'0.00055 ETH'}
+};
+function paymentDetails() {
+  const option=prices[$('network').value];
+  $('due').textContent=option[mode];
+  $('equivalent').textContent=option[mode+'BTC']||'';
+  $('address').textContent=option.address;
+  $('copyStatus').textContent='';
+}
+function pay(kind) {
+  mode=kind;
+  const buying=mode==='business';
+  $('paymentTitle').textContent=buying?'Business licence':'Support free exports';
+  $('amountLabel').textContent=buying?'One-off price':'Optional suggestion';
+  $('purpose').textContent=buying ?
+    'Use the version 1.0 statement template for one business, including its own brand and PDF reports for clients. No subscription. CSV exports stay free.' :
+    'Your CSV is already available. Any amount is welcome and entirely optional. A tip does not buy a business licence.';
+  $('terms').textContent=buying ?
+    'Choose one network and pay the exact price once. Keep the transaction ID. After confirmation, select Business when printing and tick the licence box. No activation code or account. You can share the reports. The template itself cannot be redistributed.' :
+    'A tip supports development. It does not unlock features or come with a reward.';
+  $('network').value='btc';
+  paymentDetails();
+  $('payments').showModal();
+}
+$('network').onchange=paymentDetails;
+$('tip').onclick=()=>pay('tip');
+$('business').onclick=$('payLink').onclick=()=>pay('business');
+$('copy').onclick=async()=>{
+  const value=$('address').textContent;
+  try {
+    await navigator.clipboard.writeText(value);
+    if (value===$('address').textContent) $('copyStatus').textContent='Copied';
+  } catch {
+    window.getSelection().selectAllChildren($('address'));
+    $('copyStatus').textContent='Select and copy manually';
+  }
+};
+loadReport(parse(sampleCSV),true);
+
+</script>
+</body>
+</html>
