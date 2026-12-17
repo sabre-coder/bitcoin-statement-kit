@@ -1,6 +1,6 @@
 # Support the open source wallet CSV tools
 
-The [CSV parser](src/receipts.mjs), [offline summary tool](skills/wallet-history-csv/)
+The [CSV parser](src/receipts.mjs), [Sparrow unit converter](units/README.md), [offline summary tool](skills/wallet-history-csv/)
 and [tests](test/) are free under the [MIT licence](LICENSE-MIT).
 If these tools saved you time, you can help support their development.
 

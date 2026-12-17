@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ysQx//HdrcJYzEeuE5Sj0ZSZmSckcNC0/8J2xSyD++U='; object-src 'none'; form-action 'none'; base-uri 'none'; connect-src 'none'; img-src data:">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>Sparrow CSV unit check · Offline BTC and sats converter</title>
+  <style>/* SPDX-License-Identifier: MIT */
+:root{font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;--ink:#183932;--pine:#07483d;--quiet:#485f5a;--hair:#d4dfd9;--light:#eff4ef;--pale:#d1efb6;background:#f6f8f3;color:var(--ink);color-scheme:light}
+*{box-sizing:border-box}
+html,body,p,h1,h2,fieldset,legend{margin:0;padding:0}
+[hidden],p:empty{display:none!important}
+p,th,td{overflow-wrap:anywhere}
+.width{max-width:1110px;margin:auto;width:calc(100% - 80px)}
+a,.link{color:var(--pine);text-underline-offset:.2em;text-decoration:underline}
+a:hover,.link:hover{text-decoration-thickness:2px}
+button,input{color:inherit;font:inherit;cursor:pointer;accent-color:var(--pine)}
+button{font-size:15px;font-weight:630;background:white;padding:10px 16px;border-radius:8px;border:1px solid #becdc6;min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:9px;line-height:1.3}
+button:not(:disabled):hover{background:var(--light)}
+button:disabled{opacity:.54;cursor:default}
+button.link{border:0;background:transparent;padding-inline:7px}
+button.primary{border-color:var(--pine);background:var(--pine);color:white}
+button.primary:not(:disabled):hover{background:#166353}
+:focus-visible{outline:3px solid #b54c19;outline-offset:4px}
+.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip:focus{position:absolute;top:8px;left:8px;padding:12px;background:white}
+header{background:#fff;border-bottom:1px solid var(--hair)}
+header .width,.intro,.cap,.columns,.turn,.toolbar,.brand,.pill,.rate,.checks,.switch,.pick,.pick label,footer{display:flex;align-items:center;gap:12px}
+header .width,.intro,.cap,.turn,.checks,footer{justify-content:space-between}
+header .width{min-height:70px;padding-block:10px}
+.brand{font-weight:680;letter-spacing:-.035em;font-size:18px}
+.pill{font-size:13px;font-weight:650;gap:6px;color:#205949;background:#e6f1e3;border-radius:20px;padding:6px 11px;white-space:nowrap}
+.intro{gap:26px;margin:clamp(22px,3.6vw,45px) 0 24px}
+h1{font-size:clamp(30px,4.2vw,51px);line-height:1.07;letter-spacing:-.055em;font-weight:680}
+h2{font-size:23px;line-height:1.24;font-weight:650;letter-spacing:-.035em}
+.intro p{max-width:61ch;font-size:17px;margin-top:12px;color:var(--quiet)}
+.rate{background:#e8eee4;border-radius:10px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;gap:9px;padding:12px 17px}
+.toolbar{flex-wrap:wrap;gap:9px}
+.open p,.muted,.hint,.turn,footer,#feedback{color:var(--quiet);font-size:14px}
+.open p{margin:10px 0 0}
+#feedback,.issue{margin:15px 0 0}
+.issue{padding:13px 16px;color:#7b3216;font-weight:550;background:#fff0dd;border-radius:8px}
+.panel{background:white;border:1px solid #ccdad2;border-radius:15px;margin-top:24px;overflow:hidden;box-shadow:0 5px 20px #0a352b08}
+.cap{padding:20px 26px;flex-wrap:wrap;border-bottom:1px solid var(--hair)}
+.kicker{font-size:12px;letter-spacing:.095em;font-weight:720;color:#795026;text-transform:uppercase;margin-bottom:6px}
+.switch{flex-wrap:wrap;gap:4px;padding:4px;border-radius:10px;background:var(--light)}
+.switch button{background:transparent;border:1px solid transparent;color:var(--quiet);font-size:14px;min-height:37px;padding:7px 17px}
+.switch button[aria-pressed=true],.switch button[aria-pressed=true]:hover{color:var(--pine);background:#fff;border-color:#d1ddd5;box-shadow:0 1px 3px #11282014}
+.columns{align-items:stretch;gap:0}
+.exam{min-width:0;flex:1;padding:22px 28px}
+.checks{font-size:14px;flex-wrap:wrap;gap:6px;color:var(--quiet)}
+.checks b{font-weight:630;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:14px 0 7px;table-layout:fixed;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{border-bottom:1px solid #e0e8e3;padding:10px 7px}
+th{text-align:right;color:var(--quiet);font-size:13px;font-weight:620;background:var(--light)}
+th:first-child,td:first-child{text-align:left;width:32%}
+table:not(.save-left) td:last-child,.save-left td:nth-child(2){font-weight:630;color:#114f43}
+table:not(.save-left) th:last-child,.save-left th:nth-child(2){color:#114f43;background:#dcecd7}
+.turn{padding:3px 0 0}
+.turn button{font-size:14px;min-height:35px;padding:6px 12px}
+.hint{margin-top:14px;min-height:42px}
+.options{flex:0 0 34%;min-width:300px;padding:25px 27px;background:var(--pine);color:white;font-size:15px}
+fieldset{border:0;margin:20px 0 16px;min-width:0}
+legend{font-size:14px;margin-bottom:7px;color:#d6ebe3}
+.pick{gap:8px}
+.pick label{cursor:pointer;border:1px solid #86aca1;font-weight:640;gap:8px;flex:1;justify-content:center;padding:9px;border-radius:8px}
+.pick label:has(:checked){background:white;color:var(--ink);border-color:white}
+.options :focus-visible{outline-color:#ffcc84}
+.options p+p{margin-top:12px}
+.checked{font-weight:650;color:var(--pale)}
+.options a{color:var(--pale)}
+.agree{display:flex;gap:9px;font-size:14px;margin-top:18px;cursor:pointer;align-items:flex-start}
+input{flex:0 0 auto;width:18px;height:18px;margin:2px 0}
+#save{width:100%;border:none;background:var(--pale);color:#123b30;min-height:46px;margin-top:20px}
+#save:hover:not(:disabled){background:#e1fac9}
+.small{font-size:14px;margin-top:12px}
+details{margin-top:24px;border-bottom:1px solid var(--hair);padding-bottom:22px}
+details p{color:var(--quiet);max-width:78ch;margin-top:14px}
+summary{cursor:pointer;font-weight:640}
+footer{flex-wrap:wrap;padding:18px 0 30px}
+@media(max-width:920px){
+ .width{width:calc(100% - 50px)}
+ .intro{display:block}
+ .rate{display:inline-flex;padding:6px 10px;margin-top:12px}
+ .exam,.options,.cap{padding:20px}
+ .options{min-width:282px}
+}
+@media(max-width:785px){
+ .columns{display:block}
+ .options{min-width:0}
+ .hint{min-height:0}
+ .pick,#save{max-width:430px}
+}
+@media(max-width:590px){
+ .width{width:calc(100% - 32px)}
+ .cap{align-items:stretch;gap:16px;flex-direction:column}
+ .switch button{flex:1;padding-inline:9px}
+ .exam,.options,.cap{padding:16px}
+ th,td{padding:9px 4px;font-size:14px}
+ h2{font-size:21px}
+ .intro{margin:24px 0 19px}
+ .intro p{font-size:16px}
+ .toolbar button{padding:9px 12px;font-size:14px}
+}
+@media(max-width:465px){
+ .brand{font-size:16px;gap:8px}
+ .brand svg{width:28px}
+ .pill{font-size:12px;padding:5px 8px}
+ header .width{min-height:60px;flex-wrap:wrap;gap:4px}
+ .toolbar button:first-child{flex-basis:100%}
+ .toolbar button:nth-of-type(2){flex:1}
+ .toolbar button.link{min-width:70px}
+ .exam,.cap{padding:13px}
+ th,td{padding:9px 3px;font-size:13px}
+ th:first-child,td:first-child{width:30%}
+}
+@media(max-width:365px){
+ .width{width:calc(100% - 22px)}
+ .exam{padding:12px 8px}
+ th,td{font-size:12px}
+ .turn button{font-size:13px;padding-inline:7px}
+}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to converter</a>
+<header>
+ <div class="width">
+  <div class="brand">
+   <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36">
+    <rect width="36" height="36" rx="9" fill="#08483e"/>
+    <path d="m7 10 13 5 6-6 1 8 4 2-5 1c-1 6-7 9-12 6L9 29l3-7z" fill="#d8efba"/>
+    <path d="m7 10 9 10 5-2" fill="#7bc6ab"/><circle cx="24" cy="16" r="1" fill="#08483e"/>
+   </svg>
+   <span>Bitcoin Statement Kit</span>
+  </div>
+  <span class="pill">
+   <svg width="15" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <rect x="2.5" y="7" width="11" height="8" rx="1.5"/><path d="M5 7V4a3 3 0 0 1 6 0v3M8 10v2"/>
+   </svg>
+   Offline tool
+  </span>
+ </div>
+</header>
+<main class="width" id="main">
+ <div class="intro">
+  <div>
+   <h1>Sparrow CSV unit check</h1>
+   <p>Convert a transaction export between sats and BTC. Check each value, balance and fee before saving a separate copy.</p>
+  </div>
+  <div class="rate"><b>1 BTC</b><span>=</span>100,000,000 sats</div>
+ </div>
+ <section class="open" aria-label="Choose a transaction export">
+  <div class="toolbar">
+   <button class="primary" id="open" disabled>
+    <svg width="21" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
+     <path d="M2 16V4q0-1.5 1.5-1.5H8L11 5h6q1.5 0 1.5 1.5V8H6l-3 9q-1 0-1-1zM3 17h15l3-9h-3"/>
+    </svg>
+    Open Sparrow CSV
+   </button>
+   <input id="file" hidden type="file" accept=".csv,text/csv" autocomplete="off">
+   <button id="example">Use example</button>
+   <button id="clear" class="link">Clear</button>
+  </div>
+  <p class="muted">Use a complete Transactions CSV only. Never select a wallet, backup, key or recovery phrase. Up to 2 MiB and 5,000 rows.</p>
+ </section>
+ <noscript><p class="issue">JavaScript is required. Save the complete HTML file and open it in a local browser.</p></noscript>
+ <p id="local" class="issue" hidden>Only the example works here. Save this HTML file and open it from your device to choose a private CSV.</p>
+ <p id="alert" class="issue" role="alert"></p>
+ <p id="feedback" role="status"></p>
+ <div id="results" hidden>
+  <section class="panel" aria-labelledby="input-title">
+   <div class="cap">
+    <div>
+     <div class="kicker" id="source">Fictional example</div>
+     <h2 id="input-title">Transaction preview</h2>
+    </div>
+    <div class="switch" role="group" aria-label="Amount to compare">
+     <button data-col="value" aria-pressed="true">Value</button>
+     <button data-col="balance" aria-pressed="false">Balance</button>
+     <button data-col="fee" aria-pressed="false">Fee</button>
+    </div>
+   </div>
+   <div class="columns">
+    <div class="exam">
+     <div class="checks"><b id="count"></b><span id="pending"></span></div>
+     <table aria-labelledby="input-title">
+      <thead><tr><th scope="col">Date · UTC</th><th scope="col" id="from">sats</th><th scope="col" id="to">BTC</th></tr></thead>
+      <tbody id="rows"></tbody>
+     </table>
+     <div class="turn">
+      <button id="prev" aria-label="Previous page">← Back</button>
+      <span id="where" role="status"></span>
+      <button id="next" aria-label="Next page">Next →</button>
+     </div>
+     <p class="hint" id="explain"></p>
+    </div>
+    <section class="options" aria-labelledby="export-title">
+     <h2 id="export-title">Save a copy</h2>
+     <fieldset>
+      <legend>Output unit</legend>
+      <div class="pick">
+       <label><input type="radio" name="unit" value="BTC" autocomplete="off"> BTC</label>
+       <label><input type="radio" name="unit" value="sats" autocomplete="off"> sats</label>
+      </div>
+     </fieldset>
+     <p class="checked" id="check"></p>
+     <p>Includes <strong>all rows and transaction IDs</strong>. The label column is left blank. Fiat columns and footnotes are omitted.</p>
+     <label class="agree" id="accept">
+       <input type="checkbox" id="agreed" autocomplete="off">
+       <span>I’ve checked the units and understand this copy still contains private IDs.</span>
+     </label>
+     <button id="save" disabled>
+       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+       <span id="label">Save CSV</span>
+     </button>
+     <p class="small" id="save-status" role="status"></p>
+     <p class="small" id="support" hidden>Useful? <a href="https://github.com/sabre-coder/bitcoin-statement-kit/blob/main/SUPPORT.md" target="_blank" rel="noreferrer noopener">Support the free CSV tools on GitHub ↗</a></p>
+    </section>
+   </div>
+  </section>
+ </div>
+ <details id="notes">
+  <summary>What the checks cover</summary>
+  <p>Use the original export in wallet order, starting at a zero balance. The tool rejects repeated IDs, mixed units and an inconsistent running balance. Pending incoming amounts can be included in or excluded from the balance by Sparrow. The converter preserves what your file shows.</p>
+  <p>To get BTC directly, set the Bitcoin Unit to BTC in Sparrow, export Transactions again and check the header. Keep your original. Compare one positive and one negative value before importing into any other software. A transaction value already reflects the wallet’s net change.</p>
+  <p>Open the new CSV as text. Spreadsheets may reformat IDs and dates. This tool cannot verify the chain, classify transactions or confirm another app’s import rules. It makes no network requests. Clicked GitHub links open online.</p>
+ </details>
+ <footer>
+  <p>Independent utility · MIT licence · Version 1.0</p>
+  <a href="https://github.com/sabre-coder/bitcoin-statement-kit/tree/main/units" target="_blank" rel="noreferrer noopener">Source and instructions on GitHub ↗</a>
+ </footer>
+</main>
+<script>'use strict';
+/*
+MIT License
+
+Copyright (c) 2026 sabre-coder
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+const limit = 2 * 1024 * 1024;
+const fail=message=>{throw Error(message)};
+function csv(input) {
+  const table = [];
+  let row = [], field = '', quoted = false, sealed = false;
+  function endColumn() {
+    row.push(field);
+    if (row.length > 50) fail('Unexpected columns in the CSV.');
+    field = '';
+    sealed = false;
+  }
+  for (let i=0; i<=input.length; i++) {
+    const c = i === input.length ? '\n' : input[i];
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (input[i+1] === '"') { field += '"'; i++; }
+      else { quoted=false; sealed=true; }
+    } else if (c === ',') endColumn();
+    else if (c === '\n' || c === '\r') {
+      endColumn();
+      if (row.length > 1 || row[0].trim()) table.push(row);
+      if (table.length > 5100) fail('Split the file into smaller reports.');
+      row=[];
+      if (c === '\r' && input[i+1] === '\n') i++;
+    } else if (sealed) fail('Unexpected text after a quoted field.');
+    else if (c === '"') {
+      if (field) fail('Unexpected quote in the CSV.');
+      quoted = true;
+    } else field += c;
+    if (field.length > 16384) fail('One CSV field is too long.');
+  }
+  if (quoted) fail('Unclosed quote in the CSV.');
+  return table;
+}
+
+
+// SPDX-License-Identifier: MIT
+// Work only on wallet *transaction exports*. Retain order, UTC, signed values,
+// optional fees, balances and IDs. Never propagate arbitrary text to a spreadsheet.
+
+
+const maxCoin=2100000000000000n;
+const standard=['Date (UTC)','Label','Value','Balance','Fee'];
+const unitLabels=['BTC','sats'];
+const reject=message=>{throw Error(message)};
+const headerError='Choose an original Sparrow Transactions CSV with matching Value, Balance and Fee units.';
+const noteError='Unexpected text at the end of the table. Use an original export.';
+
+function schema(columns){
+  if(!columns||![6,7,9].includes(columns.length))reject(headerError);
+  if(columns[0]!==standard[0]||columns[1]!==standard[1]||columns.at(-1)!=='Txid')
+    reject(headerError);
+  const unit=unitLabels.find(u=>[2,3,4].every(i=>columns[i]===standard[i]+' ('+u+')'));
+  if(!unit)reject(headerError);
+  const fiat=columns.length>6?columns[5].match(/^Value \(([A-Z]{3})\)$/)?.[1]:null;
+  if(columns.length>6&&(!fiat||fiat==='BTC'))reject(headerError);
+  if(columns.length===9&&(columns[6]!=='Cost Basis ('+fiat+')'||columns[7]!=='Gain ('+fiat+')'))
+    reject(headerError);
+  return {unit,fiat};
+}
+
+function unitsInSats(text,unit,index,column,format){
+  const error='Check the '+column+' in transaction '+index+'. Use whole sats or exactly eight BTC decimals as exported by Sparrow.';
+  if(unit==='BTC'){
+    const decimal=/^-?(?:0|[1-9]\d{0,7})([.,])\d{8}$/.exec(text);
+    if(!decimal)reject(error);
+    if(format.separator&&format.separator!==decimal[1])reject('Mixed decimal separators. Use one original export.');
+    format.separator=decimal[1];
+    text=text.replace(decimal[1],'');
+  }else if(!/^-?(?:0|[1-9]\d{0,15})$/.test(text))reject(error);
+  const n=BigInt(text);
+  if(n>maxCoin||n< -maxCoin||(column!=='value'&&n<0n))reject(error);
+  return n;
+}
+
+function asUnit(n,unit){
+  if(n===null)return '';
+  if(typeof n!=='bigint'||!unitLabels.includes(unit))reject('Choose BTC or sats.');
+  if(unit==='sats')return String(n);
+  const magnitude=(n<0n?-n:n).toString().padStart(9,'0');
+  return (n<0n?'-':'')+magnitude.slice(0,-8)+'.'+magnitude.slice(-8);
+}
+
+function dateIsValid(x){
+  if(x==='Unconfirmed')return true;
+  if(!/^20\d\d-\d\d-\d\d \d\d:\d\d:\d\d$/.test(x))return false;
+  const iso=x.replace(' ','T')+'.000Z',d=new Date(iso);
+  return Number.isFinite(d.valueOf())&&d.toISOString()===iso;
+}
+
+function checkSparrow(text){
+  if(typeof text!=='string'||!text||text.length>limit||text.includes('\0')||text.includes('\uFFFD')||
+      new TextEncoder().encode(text).length>limit)reject('Use a nonempty UTF-8 CSV up to 2 MiB.');
+  const [header,...input]=csv(text.replace(/^\uFEFF/,''));
+  const {unit,fiat}=schema(header);
+  const seen=new Set(),rows=[],format={};
+  let notes=0,confirmedIn=0n,pending=0,blankFees=0,previous=0n,excludedPending=0;
+  for(const row of input){
+    if(row[0].startsWith('#')){
+      if(!fiat||!rows.length||row.length!==1||notes>1||
+          (notes===0&&!row[0].startsWith('# Historical '+fiat+' '))||
+          (notes===1&&(header.length!==9||!row[0].startsWith('# The cost basis '))))reject(noteError);
+      notes++;
+      continue;
+    }
+    const i=rows.length+1;
+    if(notes||row.length!==header.length)reject('Check the column count in transaction '+i+'.');
+    if(i>5000)reject('The maximum is 5,000 transactions.');
+    if(!dateIsValid(row[0]))reject('Invalid UTC time or confirmation status in transaction '+i+'.');
+    const id=row.at(-1);
+    if(!/^[a-f0-9]{64}$/i.test(id))reject('Invalid transaction ID in transaction '+i+'.');
+    if(seen.has(id.toLowerCase()))reject('Repeated transaction ID in transaction '+i+'.');
+    seen.add(id.toLowerCase());
+    const value=unitsInSats(row[2],unit,i,'value',format);
+    const balance=unitsInSats(row[3],unit,i,'balance',format);
+    const fee=row[4]===''?null:unitsInSats(row[4],unit,i,'fee',format);
+    if(fee===null)blankFees++;
+    const waiting=row[0]==='Unconfirmed';
+    if(waiting)pending++;
+    if(!waiting&&value>0n)confirmedIn+=value;
+    // Sparrow can leave positive pending entries out of its running balance.
+    // The signed transaction value already includes the wallet's net change.
+    if(waiting&&value>0n&&balance===previous)excludedPending++;
+    else if(previous+value!==balance)
+      reject('The running balance does not match at transaction '+i+'. Check for a missing, reordered or edited row. Use a complete export starting at zero.');
+    previous=balance;
+    rows.push(Object.freeze({date:row[0],id,value,balance,fee}));
+  }
+  if(!rows.length)reject('This export contains no transactions.');
+  return Object.freeze({unit,fiat,notes,confirmedIn,pending,excludedPending,blankFees,
+    decimal:format.separator??null,rows:Object.freeze(rows)});
+}
+
+function convertSparrow(text,target){
+  if(!unitLabels.includes(target))reject('Choose BTC or sats.');
+  const source=checkSparrow(text);
+  return {source,output:validatedCopy(source,target)};
+}
+
+// Input is the immutable result of checkSparrow. Keep the original CSV out
+// of the browser's active state when switching between output units.
+function validatedCopy(source,target){
+  const header='Date (UTC),Label,Value ('+target+'),Balance ('+target+'),Fee ('+target+'),Txid';
+  const lines=source.rows.map(r=>[r.date,'',asUnit(r.value,target),asUnit(r.balance,target),asUnit(r.fee,target),r.id].join(','));
+  const output=[header,...lines,''].join('\r\n');
+  // Do a second parse of the exact bytes we offer before allowing a save.
+  const result=checkSparrow(output);
+  if(result.unit!==target||result.rows.length!==source.rows.length||
+     source.rows.some((a,i)=>['id','date','value','balance','fee'].some(k=>a[k]!==result.rows[i][k])))
+    reject('Could not verify the converted amounts. No file was saved.');
+  return output;
+}
+
+const sample="Date (UTC),Label,Value (sats),Balance (sats),Fee (sats),Txid\n2026-03-02 08:18:22,\"Print, A1\",8200,8200,,1111111111111111111111111111111111111111111111111111111111111111\n2026-03-09 12:46:07,Second order,21500,29700,,2222222222222222222222222222222222222222222222222222222222222222\n2026-03-13 23:40:44,Outgoing,-3400,26300,200,3333333333333333333333333333333333333333333333333333333333333333\n2026-03-14 20:17:11,Poster,12400,38700,,4444444444444444444444444444444444444444444444444444444444444444\n2026-03-25 11:03:09,Workshop,56000,94700,,5555555555555555555555555555555555555555555555555555555555555555\n2026-03-27 19:32:18,Card,3200,97900,,6666666666666666666666666666666666666666666666666666666666666666\n2026-04-03 16:29:35,First order,12800,110700,,7777777777777777777777777777777777777777777777777777777777777777\n2026-04-05 02:16:45,\"Print, A2\",17100,127800,,8888888888888888888888888888888888888888888888888888888888888888\nUnconfirmed,Pending,7800,135600,,9999999999999999999999999999999999999999999999999999999999999999\n";
+// SPDX-License-Identifier: MIT
+const byId=name=>document.getElementById(name);
+const units=Array.from(document.querySelectorAll('input[name=unit]'));
+const tabs=Array.from(document.querySelectorAll('[data-col]'));
+const onDisk=location.protocol==='file:';
+const perPage=8;
+let state=null,generation=0,pageNumber=0,column='value';
+
+function invalidate(){
+  generation++;
+  state=null;
+  pageNumber=0;
+  column='value';
+  byId('results').hidden=true;
+  byId('rows').replaceChildren();
+  byId('save').disabled=true;
+  byId('support').hidden=true;
+  byId('agreed').checked=false;
+  for(const input of units)input.checked=false;
+  for(const k of ['feedback','alert','save-status','where','count','pending','check','explain','source','input-title'])
+    byId(k).textContent='';
+  byId('file').value='';
+}
+
+function wipe(message){
+  invalidate();
+  byId('feedback').textContent=message;
+}
+
+function problem(message){
+  invalidate();
+  byId('alert').textContent=message;
+}
+
+function show(raw,isExample){
+  invalidate();
+  let source;
+  try{source=checkSparrow(raw)}
+  catch(e){problem(e.message);return}
+  state={isExample,source,target:source.unit==='sats'?'BTC':'sats'};
+  byId('source').textContent=(isExample?'Fictional example':'Your local file')+' · '+source.unit+' input';
+  byId('count').textContent=source.rows.length.toLocaleString('en-US')+(source.rows.length===1?' row checked':' rows checked');
+  byId('pending').textContent=source.pending+' pending · '+source.blankFees+' blank '+(source.blankFees===1?'fee':'fees');
+  byId('accept').hidden=isExample;
+  byId('results').hidden=false;
+  byId('feedback').textContent=isExample?'':'Read locally. Review the values and save before closing this tab.';
+  for(const input of units)input.checked=input.value===state.target;
+  refreshOutput();
+}
+
+function refreshOutput(){
+  const current=state;
+  if(!current)return;
+  byId('agreed').checked=false;
+  byId('support').hidden=true;
+  byId('save-status').textContent='';
+  try{
+    current.output=validatedCopy(current.source,current.target);
+  }catch(e){problem(e.message);return}
+  byId('save').disabled=!current.isExample;
+  byId('check').textContent=current.target===current.source.unit?
+    'Same unit. The copy uses the standard six columns.':
+    'All amounts matched after conversion.';
+  byId('label').textContent='Save '+(current.isExample?'example ':'')+current.target+' CSV';
+  render();
+}
+
+function render(){
+  if(!state)return;
+  const src=state.source,other=src.unit==='BTC'?'sats':'BTC';
+  const label={value:'Transaction values',balance:'Running balances',fee:'Transaction fees'}[column];
+  byId('input-title').textContent=label;
+  byId('from').textContent=src.unit;
+  byId('to').textContent=other;
+  byId('rows').parentElement.classList.toggle('save-left',state.target===src.unit);
+  byId('explain').textContent={
+    value:'Values are signed. A negative amount reduces the balance. Each saved file includes all three amount columns.',
+    fee:'A dash means no fee was recorded. A zero means the file contains a zero. Fees remain separate in the output.',
+    balance:'Starts at zero. '+(src.excludedPending?src.excludedPending+' pending incoming '+(src.excludedPending===1?'amount is':'amounts are')+' excluded from the balance in this file.':'Each amount changes the running balance as shown in the input.')
+  }[column];
+  for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.col===column));
+  const first=pageNumber*perPage,stop=Math.min(first+perPage,src.rows.length);
+  const body=byId('rows');
+  body.replaceChildren();
+  for(const r of src.rows.slice(first,stop)){
+    const tr=document.createElement('tr');
+    const amount=r[column];
+    const date=r.date==='Unconfirmed'?'Pending':r.date.slice(0,10);
+    for(const cell of [date,asUnit(amount,src.unit)||'—',asUnit(amount,other)||'—']){
+      const td=document.createElement('td');
+      td.textContent=cell;
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+  byId('where').textContent=(first+1)+'–'+stop+' of '+src.rows.length;
+  byId('prev').disabled=pageNumber===0;
+  byId('next').disabled=stop===src.rows.length;
+}
+
+byId('open').disabled=!onDisk;
+byId('local').hidden=onDisk;
+byId('open').onclick=()=>{if(onDisk)byId('file').click()};
+byId('file').onchange=async event=>{
+  if(!onDisk)return;
+  const file=event.target.files?.[0];
+  if(!file)return;
+  wipe('Reading your local CSV…');
+  const token=generation;
+  if(!/\.csv$/i.test(file.name)||!file.size||file.size>limit){problem('Choose a nonempty Transactions .csv file up to 2 MiB.');return}
+  let text;
+  try{
+    const bytes=await file.arrayBuffer();
+    if(generation!==token)return;
+    text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  }catch{
+    if(generation===token)problem('This file could not be read as UTF-8 CSV.');
+    return;
+  }
+  show(text,false);
+};
+byId('example').onclick=()=>show(sample,true);
+byId('clear').onclick=()=>{wipe('Cleared. Open a CSV or choose the fictional example.');(onDisk?byId('open'):byId('example')).focus()};
+for(const input of units)input.onchange=()=>{
+  if(!state||!input.checked)return;
+  state.target=input.value;
+  refreshOutput();
+};
+for(const tab of tabs)tab.onclick=()=>{column=tab.dataset.col;render()};
+byId('prev').onclick=()=>{if(pageNumber>0){pageNumber--;render()}};
+byId('next').onclick=()=>{if(state&&(pageNumber+1)*perPage<state.source.rows.length){pageNumber++;render()}};
+byId('agreed').onchange=()=>{byId('save').disabled=!state||!byId('agreed').checked};
+byId('save').onclick=()=>{
+  if(!state||(!state.isExample&&(!onDisk||!byId('agreed').checked)))return;
+  const name='sparrow-'+(state.isExample?'example-':'')+state.target.toLowerCase()+'-copy.csv';
+  const link=document.createElement('a');
+  try{
+    link.href=URL.createObjectURL(new Blob([state.output],{type:'text/csv;charset=utf-8'}));
+    link.download=name;
+    document.body.append(link);link.click();
+    byId('save-status').textContent='Check Downloads for '+name+'. Keep transaction history private.';
+    byId('support').hidden=state.isExample;
+  }catch{byId('save-status').textContent='The browser could not prepare the download.'}
+  finally{link.remove();if(link.href)setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
+};
+window.addEventListener('pagehide',invalidate);
+show(sample,true);
+</script>
+</body>
+</html>

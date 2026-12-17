@@ -12,6 +12,10 @@ wallet connection or tracking.
 
 ![Fictional wallet with five incoming entries for March, a daily chart and CSV and print controls](preview.png)
 
+**Need to convert the complete Sparrow export?** The [free unit check](units/README.md)
+converts sats and BTC for every value, running balance and fee. Compare
+[the same nine fictional transactions in both units](https://sabre-coder.github.io/bitcoin-statement-kit/#units).
+
 ## Try it in under a minute
 
 1. Save `Bitcoin-Statement-Kit.html` and open it in a current desktop browser.

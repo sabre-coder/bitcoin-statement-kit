@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; object-src 'none'; form-action 'none'; base-uri 'none'; connect-src 'none'; img-src data:">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>Sparrow CSV unit check · Offline BTC and sats converter</title>
+  <style>@@STYLE@@</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to converter</a>
+<header>
+ <div class="width">
+  <div class="brand">
+   <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36">
+    <rect width="36" height="36" rx="9" fill="#08483e"/>
+    <path d="m7 10 13 5 6-6 1 8 4 2-5 1c-1 6-7 9-12 6L9 29l3-7z" fill="#d8efba"/>
+    <path d="m7 10 9 10 5-2" fill="#7bc6ab"/><circle cx="24" cy="16" r="1" fill="#08483e"/>
+   </svg>
+   <span>Bitcoin Statement Kit</span>
+  </div>
+  <span class="pill">
+   <svg width="15" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <rect x="2.5" y="7" width="11" height="8" rx="1.5"/><path d="M5 7V4a3 3 0 0 1 6 0v3M8 10v2"/>
+   </svg>
+   Offline tool
+  </span>
+ </div>
+</header>
+<main class="width" id="main">
+ <div class="intro">
+  <div>
+   <h1>Sparrow CSV unit check</h1>
+   <p>Convert a transaction export between sats and BTC. Check each value, balance and fee before saving a separate copy.</p>
+  </div>
+  <div class="rate"><b>1 BTC</b><span>=</span>100,000,000 sats</div>
+ </div>
+ <section class="open" aria-label="Choose a transaction export">
+  <div class="toolbar">
+   <button class="primary" id="open" disabled>
+    <svg width="21" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
+     <path d="M2 16V4q0-1.5 1.5-1.5H8L11 5h6q1.5 0 1.5 1.5V8H6l-3 9q-1 0-1-1zM3 17h15l3-9h-3"/>
+    </svg>
+    Open Sparrow CSV
+   </button>
+   <input id="file" hidden type="file" accept=".csv,text/csv" autocomplete="off">
+   <button id="example">Use example</button>
+   <button id="clear" class="link">Clear</button>
+  </div>
+  <p class="muted">Use a complete Transactions CSV only. Never select a wallet, backup, key or recovery phrase. Up to 2 MiB and 5,000 rows.</p>
+ </section>
+ <noscript><p class="issue">JavaScript is required. Save the complete HTML file and open it in a local browser.</p></noscript>
+ <p id="local" class="issue" hidden>Only the example works here. Save this HTML file and open it from your device to choose a private CSV.</p>
+ <p id="alert" class="issue" role="alert"></p>
+ <p id="feedback" role="status"></p>
+ <div id="results" hidden>
+  <section class="panel" aria-labelledby="input-title">
+   <div class="cap">
+    <div>
+     <div class="kicker" id="source">Fictional example</div>
+     <h2 id="input-title">Transaction preview</h2>
+    </div>
+    <div class="switch" role="group" aria-label="Amount to compare">
+     <button data-col="value" aria-pressed="true">Value</button>
+     <button data-col="balance" aria-pressed="false">Balance</button>
+     <button data-col="fee" aria-pressed="false">Fee</button>
+    </div>
+   </div>
+   <div class="columns">
+    <div class="exam">
+     <div class="checks"><b id="count"></b><span id="pending"></span></div>
+     <table aria-labelledby="input-title">
+      <thead><tr><th scope="col">Date · UTC</th><th scope="col" id="from">sats</th><th scope="col" id="to">BTC</th></tr></thead>
+      <tbody id="rows"></tbody>
+     </table>
+     <div class="turn">
+      <button id="prev" aria-label="Previous page">← Back</button>
+      <span id="where" role="status"></span>
+      <button id="next" aria-label="Next page">Next →</button>
+     </div>
+     <p class="hint" id="explain"></p>
+    </div>
+    <section class="options" aria-labelledby="export-title">
+     <h2 id="export-title">Save a copy</h2>
+     <fieldset>
+      <legend>Output unit</legend>
+      <div class="pick">
+       <label><input type="radio" name="unit" value="BTC" autocomplete="off"> BTC</label>
+       <label><input type="radio" name="unit" value="sats" autocomplete="off"> sats</label>
+      </div>
+     </fieldset>
+     <p class="checked" id="check"></p>
+     <p>Includes <strong>all rows and transaction IDs</strong>. The label column is left blank. Fiat columns and footnotes are omitted.</p>
+     <label class="agree" id="accept">
+       <input type="checkbox" id="agreed" autocomplete="off">
+       <span>I’ve checked the units and understand this copy still contains private IDs.</span>
+     </label>
+     <button id="save" disabled>
+       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+       <span id="label">Save CSV</span>
+     </button>
+     <p class="small" id="save-status" role="status"></p>
+     <p class="small" id="support" hidden>Useful? <a href="https://github.com/sabre-coder/bitcoin-statement-kit/blob/main/SUPPORT.md" target="_blank" rel="noreferrer noopener">Support the free CSV tools on GitHub ↗</a></p>
+    </section>
+   </div>
+  </section>
+ </div>
+ <details id="notes">
+  <summary>What the checks cover</summary>
+  <p>Use the original export in wallet order, starting at a zero balance. The tool rejects repeated IDs, mixed units and an inconsistent running balance. Pending incoming amounts can be included in or excluded from the balance by Sparrow. The converter preserves what your file shows.</p>
+  <p>To get BTC directly, set the Bitcoin Unit to BTC in Sparrow, export Transactions again and check the header. Keep your original. Compare one positive and one negative value before importing into any other software. A transaction value already reflects the wallet’s net change.</p>
+  <p>Open the new CSV as text. Spreadsheets may reformat IDs and dates. This tool cannot verify the chain, classify transactions or confirm another app’s import rules. It makes no network requests. Clicked GitHub links open online.</p>
+ </details>
+ <footer>
+  <p>Independent utility · MIT licence · Version 1.0</p>
+  <a href="https://github.com/sabre-coder/bitcoin-statement-kit/tree/main/units" target="_blank" rel="noreferrer noopener">Source and instructions on GitHub ↗</a>
+ </footer>
+</main>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

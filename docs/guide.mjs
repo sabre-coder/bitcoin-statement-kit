@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {parse,select,bitcoin,exportCSV,examples,csv} from './examples.mjs';
+import {convertSparrow} from './units.mjs';
 
 const el = id => document.getElementById(id);
 const num = n => n.toLocaleString('en-US');
@@ -74,10 +75,10 @@ function draw(){
     : 'Each green segment represents one included amount. The original uses BTC. This example displays whole sats and keeps the original dates.';
 }
 
-function download(name,data){
+function download(name,data,source=wallet){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
-  a.download='example-'+wallet+'-'+name+'.csv';
+  a.download='example-'+source+'-'+name+'.csv';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
@@ -88,3 +89,13 @@ el('download').addEventListener('click',()=>download(el('period').value||'all',e
 el('raw').addEventListener('click',()=>download('original',examples[wallet]));
 changeWallet('sparrow');
 el('example').hidden=false;
+
+for(const button of document.querySelectorAll('[data-unit]')){
+  const unit=button.dataset.unit;
+  button.addEventListener('click',()=>{
+    const converted=convertSparrow(examples.sparrow,unit);
+    download('all-rows-'+unit.toLowerCase(),converted.output,'sparrow');
+    el('message').textContent='Prepared the complete fictional Sparrow CSV in '+unit+'.';
+  });
+}
+el('unit-downloads').hidden=false;

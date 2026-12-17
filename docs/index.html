@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Electrum and Sparrow CSV exports · How to total incoming bitcoin</title>
-  <meta name="description" content="Find the transaction history export in Sparrow or Electrum. Try two sample CSV files, see which rows count and download monthly totals with a free offline parser.">
+  <meta name="description" content="Find the transaction history export in Sparrow or Electrum. Compare sats with BTC, download fictional CSVs in both units and total incoming bitcoin offline.">
   <link rel="canonical" href="https://sabre-coder.github.io/bitcoin-statement-kit/">
   <link rel="license" href="LICENSE.txt">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%2307473b'/%3E%3Cpath fill='%23c7ecab' d='M8 7h18v20l-5-3-4 3-4-3-5 3z'/%3E%3Cpath d='M12 12h10m-10 5h6' stroke='%2307473b' stroke-width='2.5'/%3E%3C/svg%3E">
@@ -102,6 +102,7 @@
         <h3>Sparrow</h3>
         <p>Open <strong>Transactions</strong> and look for the download arrow by the transaction count. Choose the transactions CSV. A wallet backup or labels export is a different file.</p>
         <p>Find <code>Date (UTC)</code>, <code>Label</code>, <code>Txid</code> and <code>Value (sats)</code> or <code>Value (BTC)</code>. Read the value column. Adding the running balance counts earlier entries again.</p>
+        <p><a href="#units">Compare the same export in sats and BTC</a> before converting any amounts.</p>
         <p>Skip unconfirmed entries and any zero or negative values. In <a href="https://github.com/sabre-coder/bitcoin-statement-kit/blob/main/samples/sparrow.csv">our sample</a>, March has five incoming entries totalling 101,300 sats. A spend of 3,400 sats brings the month-end balance down to 97,900 sats.</p>
         <p class="references"><a href="https://github.com/sparrowwallet/sparrow/issues/926">Where the button is</a> · <a href="https://github.com/sparrowwallet/sparrow/blob/master/src/main/java/com/sparrowwallet/sparrow/io/WalletTransactions.java">Sparrow’s column definitions</a></p>
       </article>
@@ -113,6 +114,30 @@
         <p class="references"><a href="https://github.com/spesmilo/electrum/blob/master/electrum/gui/qt/history_list.py">History menu</a> · <a href="https://github.com/spesmilo/electrum/blob/master/electrum/wallet.py">Current fields</a> · <a href="https://github.com/spesmilo/electrum/blob/4.5.8/electrum/gui/qt/history_list.py">4.5.8 fields</a></p>
       </article>
     </div>
+  </section>
+
+  <section id="units" class="manual pair" aria-labelledby="units-title">
+    <div>
+      <h2 id="units-title">Sparrow CSV in sats or BTC?</h2>
+      <p>Check the units in all three headings before importing. <strong>8,200 sats is 0.00008200 BTC.</strong> Changing only the heading would make that amount look 100 million times larger.</p>
+      <p>If you still have access to Sparrow, choose BTC as the Bitcoin Unit and export Transactions again. Keep the original and compare the new figures. Check what your other software accepts.</p>
+      <p>Only have the export? The <a href="https://github.com/sabre-coder/bitcoin-statement-kit/tree/main/units">free offline unit converter</a> checks the running balance, preserves all rows including pending ones and compares the amounts after conversion. It removes labels and fiat columns. Keep transaction IDs private.</p>
+      <p class="references"><a href="https://github.com/sparrowwallet/sparrow/blob/2.5.7/src/main/java/com/sparrowwallet/sparrow/io/WalletTransactions.java">Sparrow 2.5.7 CSV format</a> · <a href="https://github.com/sparrowwallet/drongo/blob/aa75a9b86b5034f0e8d1eaae188caf5eca780f6d/src/main/java/com/sparrowwallet/drongo/BitcoinUnit.java">Currency units</a></p>
+    </div>
+    <article class="compare">
+      <h3>One fictional spend in both units</h3>
+      <p>13 March · The signed value already includes the change to this wallet. The fee is shown separately.</p>
+      <dl>
+        <div><dt>Value</dt><dd>−3,400 sats</dd><dd>−0.00003400 BTC</dd></div>
+        <div><dt>Balance</dt><dd>26,300 sats</dd><dd>0.00026300 BTC</dd></div>
+        <div><dt>Fee</dt><dd>200 sats</dd><dd>0.00000200 BTC</dd></div>
+      </dl>
+      <div id="unit-downloads" hidden>
+        <button data-unit="sats">Save example in sats</button>
+        <button data-unit="BTC">Save example in BTC</button>
+        <p class="note">These files each contain the same nine transactions. Both omit the labels. Compare them side by side.</p>
+      </div>
+    </article>
   </section>
 
   <section class="manual pair" id="parser" aria-labelledby="parser-title">
