@@ -34,6 +34,37 @@ network and cover any network fee in addition to the price. Retain the confirmed
 transaction ID. Tick the licence box when printing business statements. No
 activation key, recurring fee or hosted account. Tips are separate.
 
+### Scan a business licence payment request
+
+Choose one network. Each optional QR code contains only a public address,
+network and amount. Check all three against the [version 1.0 terms](https://github.com/sabre-coder/bitcoin-statement-kit/blob/v1.0.0/LICENSE.md)
+before approving a payment. Stop if your wallet displays anything different.
+The kit never connects to your wallet. CSVs and personal reports are free.
+
+<details>
+<summary>Bitcoin mainnet · 6,900 sats (0.00006900 BTC)</summary>
+
+![Bitcoin mainnet request for the version 1.0 business licence](payment/bitcoin.png)
+
+`bc1qgrl4xqvdu03hwacv02jtky4cp6yls0fq05mywx`
+
+[Bitcoin URI format](https://bips.dev/321/). Send on-chain. This QR code
+contains no Lightning invoice.
+
+</details>
+
+<details>
+<summary>Ethereum mainnet · 0.0023 native ETH</summary>
+
+![Ethereum mainnet request for the version 1.0 business licence](payment/ethereum.png)
+
+`0xb67072a78A7a59B9cD2d50605595d1Da4332b65F`
+
+[Native transfer format](https://eips.ethereum.org/EIPS/eip-681). Chain ID 1,
+value 2,300,000,000,000,000 wei. No token or contract approval is needed.
+
+</details>
+
 ## Supported files
 
 | Source | Required format | Example |
