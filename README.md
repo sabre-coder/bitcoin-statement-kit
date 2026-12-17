@@ -23,7 +23,7 @@ wallet connection or tracking.
    Compare the totals with your source. Clear the file or close the tab when done.
 
 The CSV export is free for everyone, including at work. Personal PDF statements
-are free. You can support the free export with an optional tip after downloading.
+are free. [Optional tips](SUPPORT.md) support the open source CSV tools.
 
 ## Business PDF licence
 
@@ -115,6 +115,9 @@ It contains no transaction IDs or labels. To create a private local file
 with amounts and transaction IDs, add `--csv incoming.csv` before the
 input redirect. Existing files are protected. Avoid sharing wallet exports
 in prompts. All files in the skill folder are [MIT-licensed](skills/wallet-history-csv/LICENSE).
+
+The parser and command-line tool are MIT licensed. [Optional contributions](SUPPORT.md)
+support their development. The command-line tool never initiates a payment.
 
 ## For developers
 
