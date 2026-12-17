@@ -99,6 +99,23 @@ receipt logs. Unsupported export versions may need the custom format.
 - Never post your wallet history or financial details in a public issue.
   Reproduce problems with the fictional files above.
 
+## From the command line
+
+The [Wallet History CSV skill](skills/wallet-history-csv) works with Node.js 22
+or later. It uses the same parser as the offline app. Run it locally or with
+a trusted agent. Try the bundled fictional data first.
+
+```sh
+cd skills/wallet-history-csv
+node scripts/summary.mjs --month 2026-03 < assets/sparrow.csv
+```
+
+The JSON summary includes five incoming rows and 101,300 sats for March.
+It contains no transaction IDs or labels. To create a private local file
+with amounts and transaction IDs, add `--csv incoming.csv` before the
+input redirect. Existing files are protected. Avoid sharing wallet exports
+in prompts. All files in the skill folder are [MIT-licensed](skills/wallet-history-csv/LICENSE).
+
 ## For developers
 
 Use the [MIT-licensed parser](src/receipts.mjs) independently. See
@@ -110,7 +127,7 @@ The kit was built with AI assistance. It is independent of all three wallets
 and tools. Node.js 22 can run the tests and rebuild the single file offline.
 
 ```sh
-node --test test/receipts.test.mjs
+node --test test/*.test.mjs
 node build-guide.mjs --check
 node build.mjs
 shasum -a 256 -c SHA256SUMS

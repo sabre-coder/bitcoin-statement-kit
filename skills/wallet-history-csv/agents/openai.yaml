@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wallet History CSV"
+  short_description: "Summarise incoming bitcoin from a local history export"
+  default_prompt: "Use $wallet-history-csv to total incoming on-chain bitcoin for a month from a local transaction history. Keep transaction IDs private."
